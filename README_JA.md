@@ -2,7 +2,7 @@
 
 [English](README.md)
 
-Librezam の Android アプリです。端末のマイクで録音し、[liblibrezam](../libLibrezam/rust/liblibrezam) で楽曲を認識します。
+Librezam の Android アプリです。端末のマイクで録音し、git サブモジュール `libLibrezam` の [liblibrezam](https://github.com/FoxRefire/libLibrezam/tree/master/rust/liblibrezam) で楽曲を認識します。
 
 認識の流れ、設定、履歴はブラウザ拡張の Librezam に合わせています。
 
@@ -25,13 +25,14 @@ Librezam の Android アプリです。端末のマイクで録音し、[liblibr
 - CMake（Shazam の指紋ライブラリが使います）
 
 ```sh
+git submodule update --init
 export JAVA_HOME="$HOME/.local/jdk"
 export ANDROID_HOME="$HOME/Android/Sdk"
 export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/android-ndk-r27c"
 ./gradlew :app:assembleDebug
 ```
 
-ネイティブライブラリは `app/src/main/cpp/build-jni.sh` が、隣の `libLibrezam/rust/liblibrezam` を NDK 向けにビルドしてから JNI をリンクします。成果物は `app/build/outputs/apk/debug/app-debug.apk` です。
+ネイティブライブラリは `app/src/main/cpp/build-jni.sh` が、サブモジュールの `libLibrezam/rust/liblibrezam` を NDK 向けにビルドしてから JNI をリンクします。成果物は `app/build/outputs/apk/debug/app-debug.apk` です。
 
 単体テスト:
 

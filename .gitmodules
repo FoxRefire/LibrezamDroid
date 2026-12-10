@@ -1,0 +1,4 @@
+[submodule "libLibrezam"]
+	path = libLibrezam
+	url = https://github.com/FoxRefire/libLibrezam.git
+	branch = master

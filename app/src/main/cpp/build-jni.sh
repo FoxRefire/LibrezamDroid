@@ -7,7 +7,11 @@ ndk=${ANDROID_NDK_HOME:-${ANDROID_NDK_ROOT:-$HOME/Android/Sdk/ndk/android-ndk-r2
 api=26
 toolchain="$ndk/toolchains/llvm/prebuilt/linux-x86_64"
 cargo_target=${CARGO_TARGET_DIR:-$root/.native/cargo}
-lib_src=$(cd "$root/../libLibrezam/rust/liblibrezam" && pwd)
+lib_src="$root/libLibrezam/rust/liblibrezam"
+if [[ ! -f "$lib_src/build-android.sh" ]]; then
+  echo "libLibrezam submodule is missing. Run: git submodule update --init" >&2
+  exit 1
+fi
 out_root="$root/app/src/main/jniLibs"
 
 if [[ ! -x "$toolchain/bin/clang" && ! -d "$toolchain/bin" ]]; then

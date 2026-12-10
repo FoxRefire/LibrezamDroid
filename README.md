@@ -2,7 +2,7 @@
 
 [日本語](README_JA.md)
 
-Android app for Librezam. It records from the device microphone and recognizes songs with [liblibrezam](../libLibrezam/rust/liblibrezam).
+Android app for Librezam. It records from the device microphone and recognizes songs with [liblibrezam](https://github.com/FoxRefire/libLibrezam/tree/master/rust/liblibrezam), checked out as the `libLibrezam` git submodule.
 
 Recognition flow, settings, and history match the Librezam browser extension.
 
@@ -25,13 +25,14 @@ Requirements:
 - CMake (used by the Shazam fingerprint library)
 
 ```sh
+git submodule update --init
 export JAVA_HOME="$HOME/.local/jdk"
 export ANDROID_HOME="$HOME/Android/Sdk"
 export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/android-ndk-r27c"
 ./gradlew :app:assembleDebug
 ```
 
-`app/src/main/cpp/build-jni.sh` builds the neighboring `libLibrezam/rust/liblibrezam` for the NDK, then links JNI. The artifact is `app/build/outputs/apk/debug/app-debug.apk`.
+`app/src/main/cpp/build-jni.sh` builds `libLibrezam/rust/liblibrezam` from the submodule for the NDK, then links JNI. The artifact is `app/build/outputs/apk/debug/app-debug.apk`.
 
 Unit tests:
 
