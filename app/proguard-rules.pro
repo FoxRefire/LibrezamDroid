@@ -1,0 +1,2 @@
+-keep class dev.librezam.droid.native.NativeBridge { *; }
+-keep class dev.librezam.droid.native.NativeException { *; }

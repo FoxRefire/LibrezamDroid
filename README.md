@@ -1,0 +1,42 @@
+# LibrezamDroid
+
+Librezam の Android アプリです。端末のマイクで録音し、[liblibrezam](../libLibrezam/rust/liblibrezam) で楽曲を認識します。
+
+認識の流れ、設定、履歴はブラウザ拡張の Librezam に合わせています。
+
+- フォールバックは録音時間ごとのバックエンド順です。既定は 3.5 秒、7.2 秒、12 秒で、それぞれ Shazam を試します。
+- 結果には選んだストリーミングプロバイダーを最大 5 件、選んだ順に出します。
+- 履歴はタイトル、アーティスト、日付で昇順・降順を切り替えられます。
+- 設定と履歴の JSON は拡張機能のバックアップと同じ形です。CSV の履歴書き出しもできます。
+- Shazam、Tencent、Kugou は追加の鍵なしで使えます。AudD は API トークン、ACRCloud はホストと鍵、Netease は指紋プロキシ URL が必要です。ACRCloud の既定の認証情報はこのアプリには含まれていません。
+
+画面は拡張機能の Midnight と同じ暗い配色です。
+
+## ビルド
+
+必要です。
+
+- JDK 17
+- Android SDK Platform 35
+- Android NDK r27c
+- Rust と Android ターゲット（`aarch64-linux-android`、`armv7-linux-androideabi`、`x86_64-linux-android`、`i686-linux-android`）
+- CMake（Shazam の指紋ライブラリが使います）
+
+```sh
+export JAVA_HOME="$HOME/.local/jdk"
+export ANDROID_HOME="$HOME/Android/Sdk"
+export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/android-ndk-r27c"
+./gradlew :app:assembleDebug
+```
+
+ネイティブライブラリは `app/src/main/cpp/build-jni.sh` が、隣の `libLibrezam/rust/liblibrezam` を NDK 向けにビルドしてから JNI をリンクします。成果物は `app/build/outputs/apk/debug/app-debug.apk` です。
+
+単体テスト:
+
+```sh
+./gradlew :core:test
+```
+
+## ライセンス
+
+AGPL-3.0-only。Shazam の指紋生成は songrec-lib（GPL-3.0-or-later）です。まとめて配布する場合は AGPL-3.0 の条件に従います。
