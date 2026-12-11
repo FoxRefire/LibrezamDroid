@@ -1,7 +1,8 @@
 # Builds a release APK and attaches it to a GitHub release.
 #
-# Publish a release (or re-run this workflow and pass its tag) and the APK is uploaded
-# as Librezam-<version>.apk. The version name is the tag without a leading "v".
+# Pushing a tag builds the APK and uploads it as Librezam-<version>.apk.
+# A missing GitHub release for that tag is created. Re-run this workflow with a
+# tag to build it again. The version name is the tag without a leading "v".
 # A tag 1.2.3 becomes versionCode 10203.
 #
 # Set these repository secrets to keep the same signing key across releases, so an
@@ -12,12 +13,13 @@
 name: Release
 
 on:
-  release:
-    types: [published]
+  push:
+    tags:
+      - "**"
   workflow_dispatch:
     inputs:
       tag:
-        description: Release tag to build and attach the APK to
+        description: Tag to build. A GitHub release is created when this tag does not have one.
         required: true
         type: string
 
@@ -32,7 +34,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event_name == 'release' && github.event.release.tag_name || inputs.tag }}
+          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref }}
           submodules: recursive
 
       - name: Set up JDK 17
@@ -126,9 +128,10 @@ jobs:
           ANDROID_NDK_HOME: ${{ steps.ndk.outputs.ndk-path }}
           ANDROID_NDK_ROOT: ${{ steps.ndk.outputs.ndk-path }}
           ANDROID_NDK: ${{ steps.ndk.outputs.ndk-path }}
+          RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
         run: |
           set -euo pipefail
-          tag="${{ github.event_name == 'release' && github.event.release.tag_name || inputs.tag }}"
+          tag="$RELEASE_TAG"
           version_name="${tag#v}"
           if [[ "$version_name" =~ ^([0-9]+)\.([0-9]+)\.([0-9]+) ]]; then
             version_code=$(( ${BASH_REMATCH[1]} * 10000 + ${BASH_REMATCH[2]} * 100 + ${BASH_REMATCH[3]} ))
@@ -152,8 +155,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          if ! gh release view "$release_tag" >/dev/null; then
-            echo "No GitHub release exists for $release_tag." >&2
-            exit 1
+          apk="$RUNNER_TEMP/Librezam-${version_name}.apk"
+          if gh release view "$release_tag" >/dev/null 2>&1; then
+            gh release upload "$release_tag" "$apk" --clobber
+          else
+            echo "Creating GitHub release $release_tag"
+            gh release create "$release_tag" "$apk" \
+              --target "$release_tag" \
+              --title "Librezam ${version_name}" \
+              --notes "Librezam ${version_name}"
           fi
-          gh release upload "$release_tag" "$RUNNER_TEMP/Librezam-${version_name}.apk" --clobber
