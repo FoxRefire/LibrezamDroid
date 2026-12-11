@@ -1,10 +1,17 @@
 package dev.librezam.droid.ui
 
+import android.Manifest
+import android.content.Context
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
+import androidx.core.content.ContextCompat
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -23,9 +30,18 @@ private object Routes {
 
 @Composable
 fun AppNav(store: LibrezamStore) {
+    val context = LocalContext.current
     val nav = rememberNavController()
-    val recognition = (LocalContext.current.applicationContext as LibrezamApp).recognition
+    val recognition = (context.applicationContext as LibrezamApp).recognition
     val navigateHome by recognition.navigateHome.collectAsState()
+    val uiStart by recognition.uiStart.collectAsState()
+    val notificationPermission = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission(),
+    ) { }
+    LaunchedEffect(Unit) {
+        if (uiStart) return@LaunchedEffect
+        requestNotificationPermission(context) { notificationPermission.launch(it) }
+    }
     LaunchedEffect(navigateHome) {
         if (navigateHome > 0) nav.popBackStack(Routes.Home, inclusive = false)
     }
@@ -50,3 +66,18 @@ fun AppNav(store: LibrezamStore) {
         composable(Routes.Misc) { MiscSettingsScreen(store, onBack = { nav.popBackStack() }) }
     }
 }
+
+private fun requestNotificationPermission(context: Context, launch: (String) -> Unit) {
+    if (Build.VERSION.SDK_INT < 33) return
+    val granted = ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) ==
+        PackageManager.PERMISSION_GRANTED
+    if (granted) return
+    context.getSharedPreferences(UI_PREFS, Context.MODE_PRIVATE)
+        .edit()
+        .putBoolean(ASKED_NOTIFICATIONS, true)
+        .apply()
+    launch(Manifest.permission.POST_NOTIFICATIONS)
+}
+
+private const val UI_PREFS = "librezam_ui"
+private const val ASKED_NOTIFICATIONS = "asked_post_notifications"
