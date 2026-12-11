@@ -326,8 +326,9 @@ class RecognitionService : Service() {
 }
 
 internal object RecognitionNotifications {
-    const val LISTEN_CHANNEL = "librezam_listen"
-    const val RESULT_CHANNEL = "librezam_result"
+        const val LISTEN_CHANNEL = "librezam_listen"
+        const val RESULT_CHANNEL = "librezam_result"
+        const val OVERLAY_CHANNEL = "librezam_overlay"
     const val ONGOING_ID = 1001
     const val RESULT_ID = 1002
 
@@ -352,7 +353,17 @@ internal object RecognitionNotifications {
             enableVibration(true)
             vibrationPattern = longArrayOf(0, 30, 60, 30)
         }
+        val overlay = NotificationChannel(
+            OVERLAY_CHANNEL,
+            context.getString(R.string.floating_button_channel),
+            NotificationManager.IMPORTANCE_LOW,
+        ).apply {
+            description = context.getString(R.string.floating_button_channel_description)
+            setSound(null, null)
+            enableVibration(false)
+        }
         manager.createNotificationChannel(listen)
         manager.createNotificationChannel(result)
+        manager.createNotificationChannel(overlay)
     }
 }

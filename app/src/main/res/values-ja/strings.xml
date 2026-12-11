@@ -112,4 +112,13 @@
     <string name="notification_channel_result">認識結果</string>
     <string name="notification_channel_result_description">認識が終わったときの曲名</string>
     <string name="notification_stop">停止</string>
+    <string name="floating_button">フローティングボタン</string>
+    <string name="floating_button_description">Shazam のように、他のアプリの上にボタンを表示します。タップすると今の画面のまま楽曲を認識でき、ドラッグで移動できます。画面下部のゴミ箱に入れると消せます。</string>
+    <string name="floating_button_trash">ボタンを消す</string>
+    <string name="floating_button_channel">フローティングボタン</string>
+    <string name="floating_button_channel_description">認識ボタンを他のアプリの上に表示しているあいだ出ます</string>
+    <string name="floating_button_notification">認識ボタンを表示しています</string>
+    <string name="floating_button_off">オフにする</string>
+    <string name="floating_button_permission_failed">他のアプリの上に表示する許可画面を開けませんでした</string>
+    <string name="floating_button_fgs_reason">他のアプリの上で楽曲を認識するためのフローティングボタンを表示します</string>
 </resources>

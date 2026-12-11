@@ -112,4 +112,13 @@
     <string name="notification_channel_result">Recognition results</string>
     <string name="notification_channel_result_description">Song title when recognition finishes</string>
     <string name="notification_stop">Stop</string>
+    <string name="floating_button">Floating button</string>
+    <string name="floating_button_description">Keep a button over other apps, like Shazam. Tap it to recognize a song without leaving what you are doing. Drag it to move it, and drag it into the trash at the bottom to remove it.</string>
+    <string name="floating_button_trash">Remove button</string>
+    <string name="floating_button_channel">Floating button</string>
+    <string name="floating_button_channel_description">Shown while the recognition button is over other apps</string>
+    <string name="floating_button_notification">Recognition button is on screen</string>
+    <string name="floating_button_off">Turn off</string>
+    <string name="floating_button_permission_failed">Could not open the overlay permission screen</string>
+    <string name="floating_button_fgs_reason">Shows a floating button so songs can be recognized over other apps</string>
 </resources>

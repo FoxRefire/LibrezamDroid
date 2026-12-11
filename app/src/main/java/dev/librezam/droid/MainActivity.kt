@@ -9,6 +9,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import dev.librezam.droid.recognition.FloatingButton
 import dev.librezam.droid.ui.AppNav
 import dev.librezam.droid.ui.LibrezamTheme
 import dev.librezam.droid.ui.applyAppLanguage
@@ -28,6 +29,11 @@ class MainActivity : AppCompatActivity() {
                 AppNav(store)
             }
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        FloatingButton.sync(this)
     }
 
     override fun onNewIntent(intent: Intent) {
