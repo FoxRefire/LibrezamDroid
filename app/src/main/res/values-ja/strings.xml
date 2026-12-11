@@ -120,7 +120,6 @@
     <string name="floating_button_notification">認識ボタンを表示しています</string>
     <string name="floating_button_off">オフにする</string>
     <string name="floating_button_permission_failed">他のアプリの上に表示する許可画面を開けませんでした</string>
-    <string name="floating_button_fgs_reason">他のアプリの上で楽曲を認識するためのフローティングボタンを表示します</string>
     <string name="auto_recognition">自動認識</string>
     <string name="auto_recognition_description">バックグラウンドで 9 秒ごとに 7.2 秒の音声を録音し、Shazam で認識します。同じ曲が続いているあいだは、もう一度知らせません。オンのあいだは通知を表示します。</string>
     <string name="auto_recognition_notification">バックグラウンドで聞いています</string>

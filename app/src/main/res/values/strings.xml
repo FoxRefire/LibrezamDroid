@@ -120,7 +120,7 @@
     <string name="floating_button_notification">Recognition button is on screen</string>
     <string name="floating_button_off">Turn off</string>
     <string name="floating_button_permission_failed">Could not open the overlay permission screen</string>
-    <string name="floating_button_fgs_reason">Shows a floating button so songs can be recognized over other apps</string>
+    <string name="floating_button_fgs_reason" translatable="false">Shows a floating button so songs can be recognized over other apps</string>
     <string name="auto_recognition">Automatic recognition</string>
     <string name="auto_recognition_description">Records 7.2 seconds of audio every 9 seconds in the background and recognizes it with Shazam. The same song is not announced again while it keeps playing. A notification stays visible while this is on.</string>
     <string name="auto_recognition_notification">Listening in the background</string>
