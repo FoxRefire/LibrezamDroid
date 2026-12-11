@@ -1,0 +1,1 @@
+Netease album art loads over HTTPS. Opening history no longer shows that result on the floating button. AudD and Netease start with a default token and proxy.

@@ -14,9 +14,9 @@ RepoType: git
 Repo: https://github.com/FoxRefire/LibrezamDroid.git
 
 Builds:
-  - versionName: 1.0.0
-    versionCode: 10000
-    commit: v1.0.0
+  - versionName: 1.0.1
+    versionCode: 10001
+    commit: 1.0.1
     submodules: true
     sudo:
       - apt-get update
@@ -32,18 +32,18 @@ Builds:
       - libLibrezam/liblibrezam-nonfree
     timeout: 10800
 
-AutoUpdateMode: Version v%v
+AutoUpdateMode: Version
 UpdateCheckMode: Tags
 UpdateCheckData: gradle.properties|versionCode=(\d+)|.|versionName=([0-9.]+)
-CurrentVersion: 1.0.0
-CurrentVersionCode: 10000
+CurrentVersion: 1.0.1
+CurrentVersionCode: 10001
 
 MaintainerNotes: |
   libLibrezam/liblibrezam-nonfree is a Node helper with a vendored WebAssembly blob. The Android build does not compile or link it. scandelete removes it before the scanner runs.
 
   Recognition is Rust 1.92 with the c-api feature. songrec-lib builds aws-lc with CMake, so the sudo line installs cmake, perl, nasm, go, and libclang. NDK r27c must be a real tree with the clang symlink.
 
-  gradle.properties holds the version literals. Tag v1.0.0 produces versionCode 10000 and versionName 1.0.0. Fastlane text is in the app repository.
+  gradle.properties holds the version literals. Tag 1.0.1 produces versionCode 10001 and versionName 1.0.1. Fastlane text is in the app repository.
 
 AntiFeatures:
   NonFreeNet:
