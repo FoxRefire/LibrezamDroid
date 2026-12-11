@@ -13,7 +13,7 @@ sealed interface Phase {
         val backend: String?,
     ) : Phase
 
-    data class Match(val track: Track) : Phase
+    data class Match(val track: Track, val fromHistory: Boolean = false) : Phase
 
     data class Failed(val reason: FailReason, val detail: String?) : Phase
 }

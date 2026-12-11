@@ -142,13 +142,13 @@ class RecognitionController(
 
     fun show(track: Track) {
         if (isRunning) return
-        _phase.value = Phase.Match(track.copy(clipMs = null))
+        _phase.value = Phase.Match(track.copy(clipMs = null), fromHistory = true)
     }
 
     fun showFromHistory(timestamp: Long) {
         if (isRunning || timestamp <= 0L) return
         val track = store.data.value.histories.find { it.timestamp == timestamp } ?: return
-        _phase.value = Phase.Match(track.copy(clipMs = null))
+        _phase.value = Phase.Match(track.copy(clipMs = null), fromHistory = true)
     }
 
     /**

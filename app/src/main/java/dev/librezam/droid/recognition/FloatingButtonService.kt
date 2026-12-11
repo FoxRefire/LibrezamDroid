@@ -133,6 +133,11 @@ class FloatingButtonService : Service() {
                 )
             }
             is Phase.Match -> {
+                // Opening a saved history entry is for the in-app screen.
+                if (phase.fromHistory) {
+                    bubble.hideCard()
+                    return
+                }
                 val track = phase.track
                 val link = visibleLinks(track, (application as LibrezamApp).store.data.value.selectedProviders)
                     .firstOrNull()
