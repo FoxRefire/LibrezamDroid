@@ -66,6 +66,19 @@ class CoreTest {
     }
 
     @Test
+    fun defaultAuddAndNeteaseCredentialsAreSent() {
+        val json = recognitionOptions(LibrezamData(), ShazamLocale("en", "US", "Europe/Paris"))
+        assertTrue(json.contains("\"api_token\":\"test\""))
+        assertTrue(json.contains("https://ncm-recognizer-proxy-0vx43g2d4hq2.foxrefire.deno.net/api"))
+        val cleared = recognitionOptions(
+            LibrezamData(auddToken = " ", neteaseProxyUrl = ""),
+            ShazamLocale("en", "US", "Europe/Paris"),
+        )
+        assertFalse(cleared.contains("api_token"))
+        assertFalse(cleared.contains("netease"))
+    }
+
+    @Test
     fun optionsOmitMissingCredentials() {
         val device = ShazamLocale("ja", "JP", "Asia/Tokyo")
         val json = Json.parseToJsonElement(

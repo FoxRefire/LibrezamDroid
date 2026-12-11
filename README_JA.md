@@ -13,7 +13,7 @@ Librezam の Android アプリです。端末のマイクで録音し、git サ�
 - 設定のフローティングボタンをオンにすると、他のアプリの上にボタンを出せます。タップすると、今の画面のまま認識できます。
 - 設定の自動認識をオンにすると、バックグラウンドで 9 秒ごとに 7.2 秒録音し、Shazam で認識します。同じ曲が続いているあいだは通知しません。
 - 設定と履歴の JSON は拡張機能のバックアップと同じ形です。CSV の履歴書き出しもできます。
-- Shazam、Tencent、Kugou は追加の鍵なしで使えます。AudD は API トークン、ACRCloud はホストと鍵、Netease は指紋プロキシ URL が必要です。ACRCloud の既定の認証情報はこのアプリには含まれていません。
+- Shazam、Tencent、Kugou は追加の鍵なしで使えます。AudD の既定トークンは `test`、Netease の既定プロキシは `https://ncm-recognizer-proxy-0vx43g2d4hq2.foxrefire.deno.net/api` です。欄を空にすると、そのバックエンドは使われません。ACRCloud はホストと鍵が必要です。ACRCloud の既定の認証情報はこのアプリには含まれていません。
 
 画面は拡張機能の Midnight と同じ暗い配色です。
 

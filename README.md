@@ -13,7 +13,7 @@ Recognition flow, settings, and history match the Librezam browser extension.
 - A floating button can sit over other apps. Turn it on in Settings, then tap it to recognize a song without leaving the current app.
 - Automatic recognition listens in the background. It records 7.2 seconds every 9 seconds and recognizes each clip with Shazam. The same song is not announced again while it keeps playing.
 - Settings and history JSON use the same shape as the extension backup. History can also be exported as CSV.
-- Shazam, Tencent, and Kugou work without extra keys. AudD needs an API token, ACRCloud needs a host and keys, and Netease needs a fingerprint proxy URL. Default ACRCloud credentials are not included in this app.
+- Shazam, Tencent, and Kugou work without extra keys. AudD starts with the token `test`, and Netease starts with `https://ncm-recognizer-proxy-0vx43g2d4hq2.foxrefire.deno.net/api`. Clear either field to skip that backend. ACRCloud needs a host and keys. Default ACRCloud credentials are not included in this app.
 
 The UI uses the same dark palette as the extension's Midnight theme.
 

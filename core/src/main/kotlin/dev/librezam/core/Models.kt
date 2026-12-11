@@ -41,7 +41,7 @@ data class StreamingProvider(
 data class LibrezamData(
     val fallbackRules: List<FallbackRule> = FallbackRules.default,
     val histories: List<Track> = emptyList(),
-    val auddToken: String = "",
+    val auddToken: String = DEFAULT_AUDD_TOKEN,
     val acrHost: String = "",
     val acrKey: String = "",
     val acrSecret: String = "",
@@ -54,7 +54,7 @@ data class LibrezamData(
     val shazamLanguage: String = "",
     val shazamCountry: String = "",
     val shazamTimezone: String = "",
-    val neteaseProxyUrl: String = "",
+    val neteaseProxyUrl: String = DEFAULT_NETEASE_PROXY,
     val isRecordAnotherTab: Boolean = false,
     val bgImage: String = """url("/images/background-2.jpg")""",
     val enableExperimentalFix: Boolean = false,
@@ -64,7 +64,13 @@ data class LibrezamData(
     val captureMethod: String = "contentScript",
     val showAutomaticRecognitionNotifications: Boolean = true,
     val uiStyle: String = "classic",
-)
+) {
+    companion object {
+        const val DEFAULT_AUDD_TOKEN = "test"
+        const val DEFAULT_NETEASE_PROXY =
+            "https://ncm-recognizer-proxy-0vx43g2d4hq2.foxrefire.deno.net/api"
+    }
+}
 
 data class BackupPreview(
     val exportedAt: String,
