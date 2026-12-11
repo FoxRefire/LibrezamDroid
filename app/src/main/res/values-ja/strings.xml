@@ -99,4 +99,17 @@
     <string name="language_es">スペイン語</string>
     <string name="language_it">イタリア語</string>
     <string name="search_on">%1$s で検索</string>
+    <string name="qs_tile_label">認識</string>
+    <string name="qs_tile_idle">タップして認識</string>
+    <string name="qs_tile_add">クイック設定に追加</string>
+    <string name="qs_tile_add_description">アプリを開かずに楽曲を認識できます。タイルを一度追加すれば、クイック設定からすぐ開始できます。認識中にもう一度タップすると止まります。</string>
+    <string name="qs_tile_added">クイック設定に追加しました</string>
+    <string name="qs_tile_already_added">すでにクイック設定にあります</string>
+    <string name="qs_tile_not_added">タイルは追加されませんでした</string>
+    <string name="qs_tile_add_manual">クイック設定を開き、編集ボタンから Librezam を追加してください。</string>
+    <string name="notification_channel_listen">認識中</string>
+    <string name="notification_channel_listen_description">Librezam がマイクで聞いているあいだ表示されます</string>
+    <string name="notification_channel_result">認識結果</string>
+    <string name="notification_channel_result_description">認識が終わったときの曲名</string>
+    <string name="notification_stop">停止</string>
 </resources>

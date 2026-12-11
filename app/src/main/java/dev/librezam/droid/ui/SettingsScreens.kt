@@ -80,6 +80,7 @@ import dev.librezam.core.move
 import dev.librezam.core.previewBackup
 import dev.librezam.core.toggle
 import dev.librezam.droid.R
+import dev.librezam.droid.recognition.requestRecognizeTile
 import java.time.Instant
 import java.time.LocalDate
 import java.util.Locale
@@ -94,12 +95,23 @@ fun SettingsMenuScreen(
     onHistory: () -> Unit,
     onMisc: () -> Unit,
 ) {
+    val context = LocalContext.current
     SettingsScaffold(stringResource(R.string.settings), onBack) {
         MenuRow(stringResource(R.string.backends_order), onBackends)
         MenuRow(stringResource(R.string.api_configuration), onApi)
         MenuRow(stringResource(R.string.streaming_providers), onStreaming)
         MenuRow(stringResource(R.string.history_management), onHistory)
         MenuRow(stringResource(R.string.miscellaneous), onMisc)
+        Text(
+            stringResource(R.string.qs_tile_add_description),
+            modifier = Modifier.padding(top = 18.dp, bottom = 8.dp),
+            color = LibrezamColors.Muted,
+            fontSize = 13.sp,
+            lineHeight = 18.sp,
+        )
+        PrimaryButton(stringResource(R.string.qs_tile_add)) {
+            requestRecognizeTile(context)
+        }
     }
 }
 

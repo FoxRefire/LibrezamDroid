@@ -1,5 +1,7 @@
 package dev.librezam.droid.ui
 
+import android.content.Context
+import android.content.res.Configuration
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
 
@@ -13,4 +15,11 @@ fun applyAppLanguage(tag: String) {
         LocaleListCompat.forLanguageTags(desired)
     }
     AppCompatDelegate.setApplicationLocales(locales)
+}
+
+fun Context.withAppLanguage(): Context {
+    val locale = AppCompatDelegate.getApplicationLocales().get(0) ?: return this
+    val configuration = Configuration(resources.configuration)
+    configuration.setLocale(locale)
+    return createConfigurationContext(configuration)
 }

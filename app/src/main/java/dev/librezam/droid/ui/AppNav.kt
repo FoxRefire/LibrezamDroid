@@ -1,10 +1,15 @@
 package dev.librezam.droid.ui
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import dev.librezam.core.LibrezamStore
+import dev.librezam.droid.LibrezamApp
 
 private object Routes {
     const val Home = "home"
@@ -19,6 +24,11 @@ private object Routes {
 @Composable
 fun AppNav(store: LibrezamStore) {
     val nav = rememberNavController()
+    val recognition = (LocalContext.current.applicationContext as LibrezamApp).recognition
+    val navigateHome by recognition.navigateHome.collectAsState()
+    LaunchedEffect(navigateHome) {
+        if (navigateHome > 0) nav.popBackStack(Routes.Home, inclusive = false)
+    }
     NavHost(navController = nav, startDestination = Routes.Home) {
         composable(Routes.Home) {
             RecognizeScreen(onOpenSettings = { nav.navigate(Routes.Settings) })

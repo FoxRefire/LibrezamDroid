@@ -99,4 +99,17 @@
     <string name="language_es">Spanish</string>
     <string name="language_it">Italian</string>
     <string name="search_on">Search on %1$s</string>
+    <string name="qs_tile_label">Recognize</string>
+    <string name="qs_tile_idle">Tap to recognize</string>
+    <string name="qs_tile_add">Add Quick Settings tile</string>
+    <string name="qs_tile_add_description">Recognize a song without opening the app. Add the tile once, then start it from Quick Settings. Tap the tile again to stop.</string>
+    <string name="qs_tile_added">Quick Settings tile added</string>
+    <string name="qs_tile_already_added">This tile is already in Quick Settings</string>
+    <string name="qs_tile_not_added">Tile was not added</string>
+    <string name="qs_tile_add_manual">Open Quick Settings, tap the edit button, and add Librezam.</string>
+    <string name="notification_channel_listen">Listening</string>
+    <string name="notification_channel_listen_description">Shown while Librezam is listening</string>
+    <string name="notification_channel_result">Recognition results</string>
+    <string name="notification_channel_result_description">Song title when recognition finishes</string>
+    <string name="notification_stop">Stop</string>
 </resources>

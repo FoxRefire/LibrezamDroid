@@ -1,7 +1,9 @@
 package dev.librezam.droid.ui
 
 import android.Manifest
+import android.content.Context
 import android.content.pm.PackageManager
+import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.core.EaseInOut
@@ -44,6 +46,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -76,6 +79,7 @@ import dev.librezam.core.sortHistory
 import dev.librezam.core.visibleLinks
 import dev.librezam.droid.R
 import dev.librezam.droid.recognition.FailReason
+import dev.librezam.droid.recognition.Phase
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -89,13 +93,38 @@ fun RecognizeScreen(onOpenSettings: () -> Unit, viewModel: RecognizeViewModel = 
     val phase by viewModel.phase.collectAsState()
     val sort by viewModel.sort.collectAsState()
     val history = remember(data.histories, sort) { sortHistory(data.histories, sort) }
-    val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        if (granted) viewModel.listen() else viewModel.onPermissionDenied()
+    val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
+        val mic = result[Manifest.permission.RECORD_AUDIO]
+            ?: (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED)
+        if (mic) viewModel.listen() else viewModel.onPermissionDenied()
     }
     val listen = {
-        val granted = ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) ==
+        val micGranted = ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) ==
             PackageManager.PERMISSION_GRANTED
-        if (granted) viewModel.listen() else permission.launch(Manifest.permission.RECORD_AUDIO)
+        val notificationsGranted = Build.VERSION.SDK_INT < 33 ||
+            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) ==
+            PackageManager.PERMISSION_GRANTED
+        val prefs = context.getSharedPreferences(UI_PREFS, Context.MODE_PRIVATE)
+        val askNotification = Build.VERSION.SDK_INT >= 33 &&
+            !notificationsGranted &&
+            !prefs.getBoolean(ASKED_NOTIFICATIONS, false)
+        val missing = buildList {
+            if (!micGranted) add(Manifest.permission.RECORD_AUDIO)
+            if (askNotification) add(Manifest.permission.POST_NOTIFICATIONS)
+        }
+        if (missing.isEmpty()) {
+            viewModel.listen()
+        } else {
+            if (askNotification) prefs.edit().putBoolean(ASKED_NOTIFICATIONS, true).apply()
+            permission.launch(missing.toTypedArray())
+        }
+    }
+    val startFromOutside by viewModel.uiStart.collectAsState()
+    LaunchedEffect(startFromOutside) {
+        if (startFromOutside) {
+            viewModel.consumeUiStart()
+            listen()
+        }
     }
 
     Box(Modifier.fillMaxSize().background(LibrezamColors.Bg)) {
@@ -502,6 +531,9 @@ private fun HistoryCard(track: Track, onOpen: () -> Unit, onDelete: () -> Unit) 
         }
     }
 }
+
+private const val UI_PREFS = "librezam_ui"
+private const val ASKED_NOTIFICATIONS = "asked_post_notifications"
 
 private fun formatHistoryDate(timestamp: Long): String {
     val date = Instant.ofEpochMilli(timestamp).atZone(ZoneId.systemDefault()).toLocalDate()
