@@ -3,6 +3,8 @@
 # Pushing a tag builds the APK and uploads it as Librezam-<version>.apk.
 # A missing GitHub release for that tag is created. Re-run this workflow with a
 # tag to build it again. The version name is the tag without a leading "v".
+# Pushes to main run the same build without uploading, so tag builds can reuse
+# that cache. A tag workflow can read the default branch cache only.
 # A tag 1.2.3 becomes versionCode 10203.
 #
 # Set these repository secrets to keep the same signing key across releases, so an
@@ -16,6 +18,8 @@ on:
   push:
     tags:
       - "**"
+    branches:
+      - main
   workflow_dispatch:
     inputs:
       tag:
@@ -37,6 +41,32 @@ jobs:
           ref: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref }}
           submodules: recursive
 
+      - name: Restore Android SDK cache
+        id: android-sdk-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.android/sdk
+          key: android-sdk-${{ runner.os }}-cmdline16-platform35-buildtools35
+
+      - name: Restore Cargo download cache
+        id: cargo-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+          key: ${{ runner.os }}-cargo-${{ hashFiles('libLibrezam/rust/**/Cargo.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-cargo-
+
+      - name: Restore native build cache
+        id: native-cache
+        uses: actions/cache/restore@v4
+        with:
+          # Exact key only. A partial hit could restore an old .so and skip the Rust build.
+          path: .native/cargo
+          key: ${{ runner.os }}-native-1.92-${{ hashFiles('libLibrezam/rust/**', 'app/src/main/cpp/**') }}
+
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
@@ -54,6 +84,7 @@ jobs:
         uses: nttld/setup-ndk@v1
         with:
           ndk-version: r27c
+          local-cache: true
 
       - name: Set up Rust
         uses: dtolnay/rust-toolchain@stable
@@ -66,16 +97,11 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y cmake ninja-build pkg-config g++ perl nasm golang-go libclang-dev
 
-      - name: Cache native build
-        uses: actions/cache@v4
-        with:
-          path: .native/cargo
-          key: native-${{ runner.os }}-${{ hashFiles('libLibrezam/rust/liblibrezam/Cargo.lock') }}
-          restore-keys: |
-            native-${{ runner.os }}-
-
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
+        with:
+          # Tag runs can read the cache saved on main, and do not write a tag-scoped copy.
+          cache-read-only: ${{ github.ref_type == 'tag' }}
 
       - name: Prepare signing key
         id: signing
@@ -150,7 +176,34 @@ jobs:
           fi
           cp "$apk" "$RUNNER_TEMP/Librezam-${version_name}.apk"
 
+      - name: Save Android SDK cache
+        if: github.ref_type != 'tag' && steps.android-sdk-cache.outputs.cache-hit != 'true'
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.android/sdk
+          key: ${{ steps.android-sdk-cache.outputs.cache-primary-key }}
+
+      - name: Save Cargo download cache
+        if: github.ref_type != 'tag' && steps.cargo-cache.outputs.cache-hit != 'true'
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+          key: ${{ steps.cargo-cache.outputs.cache-primary-key }}
+
+      - name: Save native build cache
+        if: github.ref_type != 'tag' && steps.native-cache.outputs.cache-hit != 'true'
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: .native/cargo
+          key: ${{ steps.native-cache.outputs.cache-primary-key }}
+
       - name: Upload APK to the release
+        if: github.event_name == 'workflow_dispatch' || github.ref_type == 'tag'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
