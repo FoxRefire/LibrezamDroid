@@ -9,6 +9,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import dev.librezam.droid.recognition.AutoRecognition
 import dev.librezam.droid.recognition.FloatingButton
 import dev.librezam.droid.ui.AppNav
 import dev.librezam.droid.ui.LibrezamTheme
@@ -34,6 +35,7 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         FloatingButton.sync(this)
+        AutoRecognition.sync(this)
     }
 
     override fun onNewIntent(intent: Intent) {

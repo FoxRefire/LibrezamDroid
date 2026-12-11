@@ -11,6 +11,7 @@ Recognition flow, settings, and history match the Librezam browser extension.
 - History can be sorted ascending or descending by title, artist, and date.
 - Quick Settings has a Recognize tile. Add it once from Settings, then start listening without opening the app. The result shows on the tile and in a notification.
 - A floating button can sit over other apps. Turn it on in Settings, then tap it to recognize a song without leaving the current app.
+- Automatic recognition listens in the background. It records 7.2 seconds every 9 seconds and recognizes each clip with Shazam. The same song is not announced again while it keeps playing.
 - Settings and history JSON use the same shape as the extension backup. History can also be exported as CSV.
 - Shazam, Tencent, and Kugou work without extra keys. AudD needs an API token, ACRCloud needs a host and keys, and Netease needs a fingerprint proxy URL. Default ACRCloud credentials are not included in this app.
 

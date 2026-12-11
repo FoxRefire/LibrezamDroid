@@ -2,6 +2,7 @@ package dev.librezam.droid
 
 import android.app.Application
 import dev.librezam.core.LibrezamStore
+import dev.librezam.droid.recognition.AutoRecognition
 import dev.librezam.droid.recognition.FloatingButton
 import dev.librezam.droid.recognition.RecognitionController
 import dev.librezam.droid.recognition.RecognitionNotifications
@@ -23,5 +24,6 @@ class LibrezamApp : Application() {
         applyAppLanguage(store.data.value.language)
         RecognitionNotifications.ensureChannels(withAppLanguage())
         FloatingButton.sync(this)
+        AutoRecognition.sync(this)
     }
 }

@@ -1,7 +1,11 @@
 package dev.librezam.droid.ui
 
+import android.Manifest
 import android.content.Context
+import android.content.pm.PackageManager
+import android.os.Build
 import android.widget.Toast
+import androidx.core.content.ContextCompat
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -86,6 +90,7 @@ import dev.librezam.core.toggle
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import dev.librezam.droid.R
+import dev.librezam.droid.recognition.AutoRecognition
 import dev.librezam.droid.recognition.FloatingButton
 import dev.librezam.droid.recognition.requestRecognizeTile
 import java.time.Instant
@@ -104,12 +109,32 @@ fun SettingsMenuScreen(
 ) {
     val context = LocalContext.current
     var floating by remember { mutableStateOf(FloatingButton.isOn(context)) }
+    var automatic by remember { mutableStateOf(AutoRecognition.isOn(context)) }
+    val automaticPermission = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions(),
+    ) { result ->
+        val askedMic = result.containsKey(Manifest.permission.RECORD_AUDIO)
+        val micGranted = result[Manifest.permission.RECORD_AUDIO]
+            ?: (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) ==
+                PackageManager.PERMISSION_GRANTED)
+        if (askedMic && !micGranted) {
+            automatic = false
+            toast(context, context.getString(R.string.mic_failed))
+            return@rememberLauncherForActivityResult
+        }
+        if (micGranted) {
+            AutoRecognition.enable(context)
+            automatic = true
+        }
+    }
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner, context) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
                 FloatingButton.sync(context)
                 floating = FloatingButton.isOn(context)
+                AutoRecognition.sync(context)
+                automatic = AutoRecognition.isOn(context)
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
@@ -121,6 +146,34 @@ fun SettingsMenuScreen(
         MenuRow(stringResource(R.string.streaming_providers), onStreaming)
         MenuRow(stringResource(R.string.history_management), onHistory)
         MenuRow(stringResource(R.string.miscellaneous), onMisc)
+        Row(
+            Modifier.fillMaxWidth().padding(top = 18.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f).padding(end = 12.dp)) {
+                Text(
+                    stringResource(R.string.auto_recognition),
+                    color = LibrezamColors.Text,
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = 15.sp,
+                )
+                Text(
+                    stringResource(R.string.auto_recognition_description),
+                    modifier = Modifier.padding(top = 4.dp),
+                    color = LibrezamColors.Muted,
+                    fontSize = 13.sp,
+                    lineHeight = 18.sp,
+                )
+            }
+            BrandSwitch(checked = automatic, onCheckedChange = { want ->
+                automatic = if (!want) {
+                    AutoRecognition.disable(context)
+                    false
+                } else {
+                    enableAutomatic(context, automaticPermission::launch)
+                }
+            })
+        }
         Row(
             Modifier.fillMaxWidth().padding(top = 18.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -140,7 +193,7 @@ fun SettingsMenuScreen(
                     lineHeight = 18.sp,
                 )
             }
-            Switch(
+            BrandSwitch(
                 checked = floating,
                 onCheckedChange = { want ->
                     floating = if (want) FloatingButton.enableOrAsk(context) else {
@@ -148,13 +201,6 @@ fun SettingsMenuScreen(
                         false
                     }
                 },
-                colors = SwitchDefaults.colors(
-                    checkedThumbColor = Color.White,
-                    checkedTrackColor = LibrezamColors.Brand,
-                    uncheckedThumbColor = LibrezamColors.Muted,
-                    uncheckedTrackColor = LibrezamColors.Surface2,
-                    uncheckedBorderColor = LibrezamColors.Faint,
-                ),
             )
         }
         Text(
@@ -618,6 +664,24 @@ fun MiscSettingsScreen(store: LibrezamStore, onBack: () -> Unit) {
         "it" to R.string.language_it,
     )
     SettingsScaffold(stringResource(R.string.miscellaneous), onBack) {
+        Row(
+            Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                stringResource(R.string.show_automatic_recognition_notifications),
+                modifier = Modifier.weight(1f).padding(end = 12.dp),
+                color = LibrezamColors.Text,
+                fontSize = 15.sp,
+                lineHeight = 20.sp,
+            )
+            BrandSwitch(
+                checked = data.showAutomaticRecognitionNotifications,
+                onCheckedChange = { enabled ->
+                    store.update { it.copy(showAutomaticRecognitionNotifications = enabled) }
+                },
+            )
+        }
         SectionTitle(stringResource(R.string.language))
         languages.forEach { (tag, label) ->
             ModeRow(stringResource(label), data.language == tag) {
@@ -632,6 +696,51 @@ fun MiscSettingsScreen(store: LibrezamStore, onBack: () -> Unit) {
             lineHeight = 18.sp,
         )
     }
+}
+
+@Composable
+private fun BrandSwitch(checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
+    Switch(
+        checked = checked,
+        onCheckedChange = onCheckedChange,
+        colors = SwitchDefaults.colors(
+            checkedThumbColor = Color.White,
+            checkedTrackColor = LibrezamColors.Brand,
+            uncheckedThumbColor = LibrezamColors.Muted,
+            uncheckedTrackColor = LibrezamColors.Surface2,
+            uncheckedBorderColor = LibrezamColors.Faint,
+        ),
+    )
+}
+
+private fun enableAutomatic(
+    context: Context,
+    launch: (Array<String>) -> Unit,
+): Boolean {
+    val micGranted = ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) ==
+        PackageManager.PERMISSION_GRANTED
+    val notificationsGranted = Build.VERSION.SDK_INT < 33 ||
+        ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) ==
+        PackageManager.PERMISSION_GRANTED
+    val prefs = context.getSharedPreferences(UI_PREFS, Context.MODE_PRIVATE)
+    val askNotification = Build.VERSION.SDK_INT >= 33 &&
+        !notificationsGranted &&
+        !prefs.getBoolean(ASKED_NOTIFICATIONS, false)
+    if (micGranted) {
+        AutoRecognition.enable(context)
+        if (askNotification) {
+            prefs.edit().putBoolean(ASKED_NOTIFICATIONS, true).apply()
+            launch(arrayOf(Manifest.permission.POST_NOTIFICATIONS))
+        }
+        return true
+    }
+    if (askNotification) prefs.edit().putBoolean(ASKED_NOTIFICATIONS, true).apply()
+    val missing = buildList {
+        add(Manifest.permission.RECORD_AUDIO)
+        if (askNotification) add(Manifest.permission.POST_NOTIFICATIONS)
+    }
+    launch(missing.toTypedArray())
+    return false
 }
 
 @Composable
@@ -837,3 +946,6 @@ private fun writeText(context: Context, uri: android.net.Uri, text: String) {
 private fun toast(context: Context, message: String) {
     Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
 }
+
+private const val UI_PREFS = "librezam_ui"
+private const val ASKED_NOTIFICATIONS = "asked_post_notifications"

@@ -329,8 +329,10 @@ internal object RecognitionNotifications {
         const val LISTEN_CHANNEL = "librezam_listen"
         const val RESULT_CHANNEL = "librezam_result"
         const val OVERLAY_CHANNEL = "librezam_overlay"
+        const val AUTO_CHANNEL = "librezam_auto"
     const val ONGOING_ID = 1001
     const val RESULT_ID = 1002
+    const val AUTO_ID = 1004
 
     fun ensureChannels(context: Context) {
         val manager = context.getSystemService(NotificationManager::class.java) ?: return
@@ -362,8 +364,18 @@ internal object RecognitionNotifications {
             setSound(null, null)
             enableVibration(false)
         }
+        val auto = NotificationChannel(
+            AUTO_CHANNEL,
+            context.getString(R.string.auto_recognition_channel),
+            NotificationManager.IMPORTANCE_LOW,
+        ).apply {
+            description = context.getString(R.string.auto_recognition_channel_description)
+            setSound(null, null)
+            enableVibration(false)
+        }
         manager.createNotificationChannel(listen)
         manager.createNotificationChannel(result)
         manager.createNotificationChannel(overlay)
+        manager.createNotificationChannel(auto)
     }
 }

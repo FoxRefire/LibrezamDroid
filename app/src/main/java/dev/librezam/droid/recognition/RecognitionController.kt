@@ -151,6 +151,23 @@ class RecognitionController(
         _phase.value = Phase.Match(track.copy(clipMs = null))
     }
 
+    /**
+     * Saves an automatic-recognition hit the way the extension does: refresh the history
+     * entry, and return the track only when it is not the same song as the previous one.
+     * A manual listen keeps the screen, so this does not replace [phase] while one is active.
+     */
+    fun saveAutomaticMatch(track: Track): Track? {
+        val stamped = track.copy(timestamp = System.currentTimeMillis())
+        val previous = store.data.value.histories.lastOrNull()
+        val isNew = previous == null || previous.title != stamped.title || previous.artist != stamped.artist
+        store.update { current ->
+            current.copy(histories = upsertHistory(current.histories, stamped.copy(clipMs = null)))
+        }
+        val busy = isRunning || armed || _phase.value is Phase.Listening
+        if (isNew && !busy) _phase.value = Phase.Match(stamped)
+        return if (isNew) stamped else null
+    }
+
     fun armUiStart() {
         _uiStart.value = true
         requestNavigateHome()
@@ -171,7 +188,7 @@ class RecognitionController(
     private fun currentRules(): List<FallbackRule> =
         store.data.value.fallbackRules.sortedBy { it.durationMs }.ifEmpty { FallbackRules.default }
 
-    private fun deviceLocale(): ShazamLocale {
+    internal fun deviceLocale(): ShazamLocale {
         val locale = Locale.getDefault()
         return ShazamLocale(
             language = locale.language.ifBlank { "en" },

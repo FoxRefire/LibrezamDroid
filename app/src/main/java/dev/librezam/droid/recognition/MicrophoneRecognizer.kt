@@ -18,6 +18,7 @@ import dev.librezam.droid.native.NativeLibrezam
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
+import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.withContext
 import java.io.ByteArrayOutputStream
 import java.io.File
@@ -50,8 +51,76 @@ sealed interface ListenOutcome {
 
 enum class FailReason { Microphone, Empty, NotRecognized, Native }
 
+sealed interface RecordedClip {
+    class Audio(val wav: ByteArray) : RecordedClip
+    data object Yielded : RecordedClip
+    data object Unavailable : RecordedClip
+}
+
 class MicrophoneRecognizer {
     suspend fun recognize(
+        data: LibrezamData,
+        device: ShazamLocale,
+        cacheDir: File,
+        onProgress: (ListenProgress) -> Unit,
+    ): ListenOutcome {
+        // Manual recognition owns the microphone. An automatic capture aborts and waits.
+        MicrophoneSession.yieldToManual()
+        return MicrophoneSession.manual {
+            recognizeWhileHolding(data, device, cacheDir, onProgress)
+        }
+    }
+
+    /**
+     * Records one clip. [RecordedClip.Yielded] means a manual recognition asked for the mic
+     * and this clip should be discarded.
+     */
+    suspend fun recordClip(durationMs: Long): RecordedClip = withContext(Dispatchers.IO) {
+        MicrophoneSession.shared {
+            if (MicrophoneSession.yielded) return@shared RecordedClip.Yielded
+            val capture = PcmCapture()
+            if (!capture.start()) return@shared RecordedClip.Unavailable
+            val started = SystemClock.elapsedRealtime()
+            try {
+                while (SystemClock.elapsedRealtime() - started < durationMs) {
+                    if (!coroutineContext.isActive) throw CancellationException()
+                    if (MicrophoneSession.yielded) return@shared RecordedClip.Yielded
+                    delay(50)
+                }
+                val wav = capture.snapshotWav(durationMs.toInt())
+                if (wav.size <= 44 + 1000) RecordedClip.Unavailable else RecordedClip.Audio(wav)
+            } finally {
+                capture.stop()
+            }
+        }
+    }
+
+    suspend fun recognizeBackend(
+        wav: ByteArray,
+        backend: String,
+        data: LibrezamData,
+        device: ShazamLocale,
+        cacheDir: File,
+        clipMs: Int,
+    ): ListenOutcome = withContext(Dispatchers.IO) {
+        val options = recognitionOptions(data, device)
+        val tmpDir = File(cacheDir, "librezam-tmp").apply { mkdirs() }.absolutePath
+        try {
+            if (!coroutineContext.isActive) throw CancellationException()
+            val json = NativeLibrezam.recognize(wav, backend, options, tmpDir)
+            ListenOutcome.Match(parseRecognitionJson(json, clipMs))
+        } catch (error: CancellationException) {
+            throw error
+        } catch (error: UnsatisfiedLinkError) {
+            ListenOutcome.Failed(FailReason.Native, error.message)
+        } catch (error: NativeException) {
+            ListenOutcome.Failed(FailReason.NotRecognized, error.message)
+        } catch (error: IllegalArgumentException) {
+            ListenOutcome.Failed(FailReason.NotRecognized, error.message)
+        }
+    }
+
+    private suspend fun recognizeWhileHolding(
         data: LibrezamData,
         device: ShazamLocale,
         cacheDir: File,
@@ -165,8 +234,15 @@ private class PcmCapture {
         return false
     }
 
-    fun snapshotWav(): ByteArray {
-        val bytes = synchronized(lock) { pcm.toByteArray() }
+    fun snapshotWav(maxMs: Int = 0): ByteArray {
+        var bytes = synchronized(lock) { pcm.toByteArray() }
+        if (maxMs > 0) {
+            var maxBytes = (sampleRate.toLong() * maxMs / 1000L * 2).toInt()
+            if (maxBytes % 2 != 0) maxBytes -= 1
+            if (maxBytes > 0 && bytes.size > maxBytes) {
+                bytes = bytes.copyOfRange(bytes.size - maxBytes, bytes.size)
+            }
+        }
         return pcm16LeToWav(bytes, sampleRate)
     }
 
@@ -184,5 +260,46 @@ private class PcmCapture {
         }
         record?.release()
         record = null
+    }
+}
+
+/**
+ * One microphone owner at a time. Automatic capture uses [shared] and steps aside when
+ * [yieldToManual] is set, so a tap can record without waiting out the rest of the clip.
+ */
+internal object MicrophoneSession {
+    private val mutex = Mutex()
+
+    @Volatile
+    var yielded = false
+        private set
+
+    fun yieldToManual() {
+        yielded = true
+    }
+
+    suspend fun <T> manual(block: suspend () -> T): T {
+        yielded = true
+        try {
+            mutex.lock()
+        } catch (error: CancellationException) {
+            yielded = false
+            throw error
+        }
+        try {
+            yielded = false
+            return block()
+        } finally {
+            mutex.unlock()
+        }
+    }
+
+    suspend fun <T> shared(block: suspend () -> T): T {
+        mutex.lock()
+        try {
+            return block()
+        } finally {
+            mutex.unlock()
+        }
     }
 }
