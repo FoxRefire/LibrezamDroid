@@ -84,7 +84,6 @@ jobs:
         uses: nttld/setup-ndk@v1
         with:
           ndk-version: r27c
-          local-cache: true
 
       - name: Set up Rust
         uses: dtolnay/rust-toolchain@stable
