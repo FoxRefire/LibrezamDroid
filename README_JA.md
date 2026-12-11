@@ -43,3 +43,16 @@ export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/android-ndk-r27c"
 ./gradlew :core:test
 ```
 
+## リリース
+
+GitHub でリリースを公開すると、Actions が APK をビルドしてそのリリースに追加します。付け直すときは Actions の Release を手動実行し、タグを指定します。
+
+同じインストールへ上書きできるようにするには、リポジトリシークレットに署名鍵を置きます。
+
+- `ANDROID_KEYSTORE_BASE64`（keystore ファイルを base64 にした文字列）
+- `ANDROID_KEYSTORE_PASSWORD`
+- `ANDROID_KEY_ALIAS`
+- `ANDROID_KEY_PASSWORD`
+
+シークレットが無いときは、実行のたびに新しい鍵で署名します。別の鍵で署名した APK は、上書きインストールできません。
+

@@ -43,3 +43,16 @@ Unit tests:
 ./gradlew :core:test
 ```
 
+## Release
+
+Publishing a GitHub release builds the APK and attaches it to that release. To attach it again, run the Release workflow and enter the tag.
+
+Keep these repository secrets so later releases can update an existing install:
+
+- `ANDROID_KEYSTORE_BASE64` (base64 of the keystore file)
+- `ANDROID_KEYSTORE_PASSWORD`
+- `ANDROID_KEY_ALIAS`
+- `ANDROID_KEY_PASSWORD`
+
+Without those secrets, the APK is signed with a new key each time. Android will not install that build over a copy signed with a different key.
+
