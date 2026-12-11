@@ -79,6 +79,25 @@ class CoreTest {
     }
 
     @Test
+    fun neteaseCoverUsesHttps() {
+        val track = parseRecognitionJson(
+            """
+            {"title":"raspberry cube","artist":"松下","album":"ラズベリーキューブ ボーカルアルバム","art":"http://p1.music.126.net/dZDmHLblpbUOAUMcU-uOWw==/109951163578275335.jpg","backend":"netease"}
+            """.trimIndent(),
+            7200,
+        )
+        assertEquals(
+            "https://p1.music.126.net/dZDmHLblpbUOAUMcU-uOWw==/109951163578275335.jpg",
+            track.art,
+        )
+        val other = parseRecognitionJson(
+            """{"title":"Song","artist":"Artist","art":"http://images.example/cover.jpg"}""",
+            1000,
+        )
+        assertEquals("http://images.example/cover.jpg", other.art)
+    }
+
+    @Test
     fun optionsOmitMissingCredentials() {
         val device = ShazamLocale("ja", "JP", "Asia/Tokyo")
         val json = Json.parseToJsonElement(

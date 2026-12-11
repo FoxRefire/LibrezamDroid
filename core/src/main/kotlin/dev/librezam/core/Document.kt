@@ -199,7 +199,7 @@ private fun parseTrack(element: JsonElement): Track? {
         title = title,
         artist = artist,
         album = obj.string("album"),
-        art = obj.string("art"),
+        art = coverArt(obj.string("art")),
         backend = obj.string("backend"),
         timestamp = obj.long("timestamp"),
         links = links,
@@ -228,6 +228,15 @@ private fun trackToJson(track: Track): JsonObject = buildJsonObject {
 
 private fun stringArray(values: List<String>): JsonArray = buildJsonArray {
     values.forEach { add(JsonPrimitive(it)) }
+}
+
+private fun coverArt(url: String): String {
+    val trimmed = url.trim()
+    val rest = trimmed.removePrefix("http://")
+    if (rest == trimmed) return trimmed
+    val host = rest.substringBefore('/').substringBefore('?').substringBefore('#')
+    // Netease album art is served over HTTP. Android blocks that cleartext request.
+    return if (host == "music.126.net" || host.endsWith(".music.126.net")) "https://$rest" else trimmed
 }
 
 private fun JsonObject.string(key: String): String =
