@@ -1,0 +1,51 @@
+Categories:
+  - Multimedia
+License: GPL-3.0-only
+AuthorName: FoxRefire
+AuthorEmail: 155989196+FoxRefire@users.noreply.github.com
+AuthorWebSite: https://github.com/FoxRefire
+WebSite: https://github.com/FoxRefire/LibrezamDroid
+SourceCode: https://github.com/FoxRefire/LibrezamDroid
+IssueTracker: https://github.com/FoxRefire/LibrezamDroid/issues
+
+AutoName: Librezam
+
+RepoType: git
+Repo: https://github.com/FoxRefire/LibrezamDroid.git
+
+Builds:
+  - versionName: 1.0.0
+    versionCode: 10000
+    commit: v1.0.0
+    submodules: true
+    sudo:
+      - apt-get update
+      - apt-get install -y cmake ninja-build pkg-config g++ perl nasm golang-go libclang-dev rustup
+    gradle:
+      - yes
+    output: app/build/outputs/apk/release/app-release-unsigned.apk
+    ndk: r27c
+    prebuild:
+      - rustup default 1.92.0
+      - rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android i686-linux-android
+    scandelete:
+      - libLibrezam/liblibrezam-nonfree
+    timeout: 10800
+
+AutoUpdateMode: Version v%v
+UpdateCheckMode: Tags
+UpdateCheckData: gradle.properties|versionCode=(\d+)|.|versionName=([0-9.]+)
+CurrentVersion: 1.0.0
+CurrentVersionCode: 10000
+
+MaintainerNotes: |
+  libLibrezam/liblibrezam-nonfree is a Node helper with a vendored WebAssembly blob. The Android build does not compile or link it. scandelete removes it before the scanner runs.
+
+  Recognition is Rust 1.92 with the c-api feature. songrec-lib builds aws-lc with CMake, so the sudo line installs cmake, perl, nasm, go, and libclang. NDK r27c must be a real tree with the clang symlink.
+
+  gradle.properties holds the version literals. Tag v1.0.0 produces versionCode 10000 and versionName 1.0.0. Fastlane text is in the app repository.
+
+AntiFeatures:
+  NonFreeNet:
+    en-US: Song recognition sends an audio fingerprint to Shazam, Tencent, Kugou, AudD, ACRCloud, or NetEase. Those services are not free software.
+    ja: 曲の認識は音声の指紋を Shazam、Tencent、Kugou、AudD、ACRCloud、NetEase のいずれかに送ります。これらのサービスは自由なソフトウェアではありません。

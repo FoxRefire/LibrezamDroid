@@ -1,0 +1,1 @@
+First release. Recognize songs from the microphone, Quick Settings, a floating button, or automatic background recognition.

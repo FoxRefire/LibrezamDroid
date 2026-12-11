@@ -1,0 +1,7 @@
+Librezam records from the microphone and names the song. The screens, settings, and history follow the Librezam browser extension.
+
+Each recording length has its own backend order. The defaults try Shazam at 3.5, 7.2, and 12 seconds. Shazam, Tencent, and Kugou need no extra keys. AudD, ACRCloud, and NetEase use the token, keys, or fingerprint proxy you set. This app does not ship ACRCloud credentials.
+
+Start a recognition from Quick Settings, from a floating button over other apps, or automatically in the background. Automatic mode records 7.2 seconds every 9 seconds with Shazam, and stays quiet when the song has not changed.
+
+History can be sorted by title, artist, or date, and exported as JSON or CSV in the extension backup format.
