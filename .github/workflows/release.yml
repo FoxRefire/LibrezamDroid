@@ -213,8 +213,9 @@ jobs:
             gh release upload "$release_tag" "$apk" --clobber
           else
             echo "Creating GitHub release $release_tag"
+            # target_commitish accepts a branch or commit SHA, not the tag name.
             gh release create "$release_tag" "$apk" \
-              --target "$release_tag" \
+              --target "$(git rev-parse HEAD)" \
               --title "Librezam ${version_name}" \
               --notes "Librezam ${version_name}"
           fi
