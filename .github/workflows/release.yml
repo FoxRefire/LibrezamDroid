@@ -1,11 +1,8 @@
 # Builds a release APK and attaches it to a GitHub release.
 #
 # Pushing a tag builds the APK and uploads it as Librezam-<version>.apk.
-# A missing GitHub release for that tag is created. Re-run this workflow with a
-# tag to build it again. The version name is the tag without a leading "v".
-# Pushes to main run the same build without uploading, so tag builds can reuse
-# that cache. A tag workflow can read the default branch cache only.
-# A tag 1.2.3 becomes versionCode 10203.
+# A missing GitHub release for that tag is created. The version name is the tag
+# without a leading "v". A tag 1.2.3 becomes versionCode 10203.
 #
 # Set these repository secrets to keep the same signing key across releases, so an
 # install can be updated in place:
@@ -18,14 +15,6 @@ on:
   push:
     tags:
       - "**"
-    branches:
-      - main
-  workflow_dispatch:
-    inputs:
-      tag:
-        description: Tag to build. A GitHub release is created when this tag does not have one.
-        required: true
-        type: string
 
 permissions:
   contents: write
@@ -38,7 +27,6 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref }}
           submodules: recursive
 
       - name: Restore Android SDK cache
@@ -99,8 +87,8 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
-          # Tag runs can read the cache saved on main, and do not write a tag-scoped copy.
-          cache-read-only: ${{ github.ref_type == 'tag' }}
+          # A cache saved from a tag is not visible to the next tag.
+          cache-read-only: true
 
       - name: Prepare signing key
         id: signing
@@ -153,7 +141,7 @@ jobs:
           ANDROID_NDK_HOME: ${{ steps.ndk.outputs.ndk-path }}
           ANDROID_NDK_ROOT: ${{ steps.ndk.outputs.ndk-path }}
           ANDROID_NDK: ${{ steps.ndk.outputs.ndk-path }}
-          RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+          RELEASE_TAG: ${{ github.ref_name }}
         run: |
           set -euo pipefail
           tag="$RELEASE_TAG"
@@ -175,34 +163,7 @@ jobs:
           fi
           cp "$apk" "$RUNNER_TEMP/Librezam-${version_name}.apk"
 
-      - name: Save Android SDK cache
-        if: github.ref_type != 'tag' && steps.android-sdk-cache.outputs.cache-hit != 'true'
-        continue-on-error: true
-        uses: actions/cache/save@v4
-        with:
-          path: ~/.android/sdk
-          key: ${{ steps.android-sdk-cache.outputs.cache-primary-key }}
-
-      - name: Save Cargo download cache
-        if: github.ref_type != 'tag' && steps.cargo-cache.outputs.cache-hit != 'true'
-        continue-on-error: true
-        uses: actions/cache/save@v4
-        with:
-          path: |
-            ~/.cargo/registry
-            ~/.cargo/git
-          key: ${{ steps.cargo-cache.outputs.cache-primary-key }}
-
-      - name: Save native build cache
-        if: github.ref_type != 'tag' && steps.native-cache.outputs.cache-hit != 'true'
-        continue-on-error: true
-        uses: actions/cache/save@v4
-        with:
-          path: .native/cargo
-          key: ${{ steps.native-cache.outputs.cache-primary-key }}
-
       - name: Upload APK to the release
-        if: github.event_name == 'workflow_dispatch' || github.ref_type == 'tag'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
