@@ -232,11 +232,19 @@ private fun stringArray(values: List<String>): JsonArray = buildJsonArray {
 
 private fun coverArt(url: String): String {
     val trimmed = url.trim()
-    val rest = trimmed.removePrefix("http://")
-    if (rest == trimmed) return trimmed
-    val host = rest.substringBefore('/').substringBefore('?').substringBefore('#')
-    // Netease album art is served over HTTP. Android blocks that cleartext request.
-    return if (host == "music.126.net" || host.endsWith(".music.126.net")) "https://$rest" else trimmed
+    if (trimmed.isEmpty()) return trimmed
+    val withoutScheme = when {
+        trimmed.startsWith("https://", ignoreCase = true) -> trimmed.substring(8)
+        trimmed.startsWith("http://", ignoreCase = true) -> trimmed.substring(7)
+        else -> return trimmed
+    }
+    val host = withoutScheme.substringBefore('/').substringBefore('?').substringBefore('#').lowercase()
+    // Netease and Kugou album art is often served over HTTP. Android blocks that cleartext request.
+    val useHttps = host == "music.126.net" ||
+        host.endsWith(".music.126.net") ||
+        host == "imge.kugou.com" ||
+        host.endsWith(".imge.kugou.com")
+    return if (useHttps) "https://$withoutScheme" else trimmed
 }
 
 private fun JsonObject.string(key: String): String =

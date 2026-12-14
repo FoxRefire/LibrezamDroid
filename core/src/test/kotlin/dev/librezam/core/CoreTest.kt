@@ -90,6 +90,16 @@ class CoreTest {
             "https://p1.music.126.net/dZDmHLblpbUOAUMcU-uOWw==/109951163578275335.jpg",
             track.art,
         )
+        val kugou = parseRecognitionJson(
+            """
+            {"title":"true my heart","artist":"赤﨑千夏","art":"http://imge.kugou.com/stdmusic/400/20171204/20171204172130106072.jpg","backend":"kugou"}
+            """.trimIndent(),
+            7200,
+        )
+        assertEquals(
+            "https://imge.kugou.com/stdmusic/400/20171204/20171204172130106072.jpg",
+            kugou.art,
+        )
         val other = parseRecognitionJson(
             """{"title":"Song","artist":"Artist","art":"http://images.example/cover.jpg"}""",
             1000,
