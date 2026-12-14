@@ -22,6 +22,7 @@ fun providerIcon(key: String): Int = when (key) {
     "google_search" -> R.drawable.provider_google_search
     "duckduckgo_search" -> R.drawable.provider_duckduckgo_search
     "musicbrainz" -> R.drawable.provider_musicbrainz
+    "lrclib" -> R.drawable.provider_lrclib
     else -> R.drawable.ic_librezam
 }
 

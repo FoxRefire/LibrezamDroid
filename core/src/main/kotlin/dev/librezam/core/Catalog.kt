@@ -35,6 +35,7 @@ object StreamingCatalog {
         StreamingProvider("google_search", "Google Search"),
         StreamingProvider("duckduckgo_search", "DuckDuckGo Search"),
         StreamingProvider("musicbrainz", "MusicBrainz"),
+        StreamingProvider("lrclib", "LRCLIB"),
     )
 
     val defaultSelected = listOf("apple", "deezer", "spotify", "youtube")
