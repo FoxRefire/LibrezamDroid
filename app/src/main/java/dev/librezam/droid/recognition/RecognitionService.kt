@@ -231,7 +231,7 @@ class RecognitionService : Service() {
             }
             is Phase.Failed -> {
                 builder.setContentTitle(context.getString(R.string.app_name))
-                builder.setContentText(context.recognitionFailure(phase.reason))
+                builder.setContentText(context.recognitionFailure(phase.reason, phase.source))
                 phase.detail?.takeIf { it.isNotBlank() }?.let { detail ->
                     builder.setStyle(NotificationCompat.BigTextStyle().bigText(detail))
                 }

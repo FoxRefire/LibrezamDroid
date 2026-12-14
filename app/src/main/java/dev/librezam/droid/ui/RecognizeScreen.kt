@@ -38,6 +38,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.MusicNote
+import androidx.compose.material.icons.filled.AudioFile
 import androidx.compose.material.icons.filled.Replay
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.UnfoldMore
@@ -45,6 +46,7 @@ import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -80,6 +82,7 @@ import dev.librezam.core.visibleLinks
 import dev.librezam.droid.R
 import dev.librezam.droid.recognition.FailReason
 import dev.librezam.droid.recognition.Phase
+import dev.librezam.droid.recognition.RecognitionSource
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -97,6 +100,14 @@ fun RecognizeScreen(onOpenSettings: () -> Unit, viewModel: RecognizeViewModel = 
         val mic = result[Manifest.permission.RECORD_AUDIO]
             ?: (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED)
         if (mic) viewModel.listen() else viewModel.onPermissionDenied()
+    }
+    val pickAudio = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument(),
+    ) { uri ->
+        if (uri != null) viewModel.recognizeFile(uri)
+    }
+    val pickFile = {
+        if (phase !is Phase.Listening) pickAudio.launch(arrayOf("audio/*"))
     }
     val listen = {
         val micGranted = ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) ==
@@ -142,6 +153,7 @@ fun RecognizeScreen(onOpenSettings: () -> Unit, viewModel: RecognizeViewModel = 
                     selectedProviders = data.selectedProviders,
                     spotifyMode = data.spotifyOpenMode,
                     onListen = listen,
+                    onPickFile = pickFile,
                     onOpenSettings = onOpenSettings,
                 )
             }
@@ -177,6 +189,7 @@ private fun Hero(
     selectedProviders: List<String>,
     spotifyMode: String,
     onListen: () -> Unit,
+    onPickFile: () -> Unit,
     onOpenSettings: () -> Unit,
 ) {
     val match = phase as? Phase.Match
@@ -218,17 +231,25 @@ private fun Hero(
                 }
             }
             if (match == null) {
-                ListenHero(phase = phase, onListen = onListen)
+                ListenHero(phase = phase, onListen = onListen, onPickFile = onPickFile)
             } else {
-                ResultHero(track = match.track, selectedProviders = selectedProviders, spotifyMode = spotifyMode, onListen = onListen)
+                ResultHero(
+                    track = match.track,
+                    selectedProviders = selectedProviders,
+                    spotifyMode = spotifyMode,
+                    onListen = onListen,
+                    onPickFile = onPickFile,
+                )
             }
         }
     }
 }
 
 @Composable
-private fun ListenHero(phase: Phase, onListen: () -> Unit) {
+private fun ListenHero(phase: Phase, onListen: () -> Unit, onPickFile: () -> Unit) {
     val listening = phase is Phase.Listening
+    val listeningPhase = phase as? Phase.Listening
+    val fromFile = listeningPhase?.source == RecognitionSource.File
     val transition = rememberInfiniteTransition(label = "listen")
     val breathe by transition.animateFloat(
         initialValue = 1f,
@@ -254,9 +275,29 @@ private fun ListenHero(phase: Phase, onListen: () -> Unit) {
                 .clip(RoundedCornerShape(36.dp))
                 .clickable(onClick = onListen),
         )
-        if (listening) {
+        if (listening && !fromFile) {
             Equalizer(Modifier.padding(top = 16.dp))
-            AttemptBar(phase as Phase.Listening, Modifier.padding(top = 14.dp))
+            AttemptBar(listeningPhase!!, Modifier.padding(top = 14.dp))
+        }
+        if (!listening) {
+            TextButton(
+                onClick = onPickFile,
+                modifier = Modifier.padding(top = 10.dp),
+            ) {
+                Icon(
+                    Icons.Filled.AudioFile,
+                    contentDescription = null,
+                    tint = LibrezamColors.BrandLight,
+                    modifier = Modifier.size(20.dp),
+                )
+                Text(
+                    stringResource(R.string.recognize_from_file),
+                    modifier = Modifier.padding(start = 6.dp),
+                    color = LibrezamColors.BrandLight,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Medium,
+                )
+            }
         }
         val message = statusMessage(phase)
         if (message.isNotEmpty()) {
@@ -294,17 +335,23 @@ private fun statusMessage(phase: Phase): String = when (phase) {
     Phase.Idle -> ""
     is Phase.Listening -> {
         val backend = phase.backend
-        if (backend == null) {
-            stringResource(R.string.listening)
-        } else {
-            stringResource(R.string.querying_with, Backends.label(backend))
+        when {
+            backend != null -> stringResource(R.string.querying_with, Backends.label(backend))
+            phase.source == RecognitionSource.File -> stringResource(R.string.recognizing_from_file)
+            else -> stringResource(R.string.listening)
         }
     }
     is Phase.Failed -> when (phase.reason) {
         FailReason.Microphone -> stringResource(R.string.mic_failed)
         FailReason.Empty -> stringResource(R.string.no_audio_recorded)
         FailReason.Native -> stringResource(R.string.native_failed)
-        FailReason.NotRecognized -> stringResource(R.string.song_not_recognized)
+        FailReason.NotRecognized -> if (phase.source == RecognitionSource.File) {
+            stringResource(R.string.song_not_recognized_from_file)
+        } else {
+            stringResource(R.string.song_not_recognized)
+        }
+        FailReason.FileRead -> stringResource(R.string.file_read_failed)
+        FailReason.FileEmpty -> stringResource(R.string.file_empty)
     }
     is Phase.Match -> ""
 }
@@ -376,6 +423,7 @@ private fun ResultHero(
     selectedProviders: List<String>,
     spotifyMode: String,
     onListen: () -> Unit,
+    onPickFile: () -> Unit,
 ) {
     val context = LocalContext.current
     val links = visibleLinks(track, selectedProviders)
@@ -446,6 +494,12 @@ private fun ResultHero(
                             .clickable { openStreamingLink(context, provider.key, url, spotifyMode) },
                     )
                 }
+            }
+            IconButton(
+                onClick = onPickFile,
+                modifier = Modifier.size(34.dp).clip(CircleShape).background(Color(0x1FFFFFFF)),
+            ) {
+                Icon(Icons.Filled.AudioFile, contentDescription = stringResource(R.string.recognize_from_file), tint = LibrezamColors.Text)
             }
             IconButton(
                 onClick = onListen,

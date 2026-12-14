@@ -5,6 +5,11 @@
     <string name="back">Back</string>
     <string name="listen">Listen</string>
     <string name="listen_again">Listen again</string>
+    <string name="recognize_from_file">Recognize from file</string>
+    <string name="recognizing_from_file">Recognizing from file...</string>
+    <string name="song_not_recognized_from_file">Song was not recognized from the file...</string>
+    <string name="file_read_failed">Could not read the selected audio file</string>
+    <string name="file_empty">The selected file contains no audio data</string>
     <string name="listening">Listening...</string>
     <string name="querying_with">Querying with %1$s...</string>
     <string name="song_not_recognized">Song was not recognized from the microphone...</string>

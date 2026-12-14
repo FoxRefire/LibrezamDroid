@@ -84,7 +84,7 @@ class RecognitionController(
                     data = store.data.value,
                     device = deviceLocale(),
                     cacheDir = app.cacheDir,
-                    onProgress = { progress -> _phase.value = progress.toPhase() },
+                    onProgress = { progress -> _phase.value = progress.toPhase(RecognitionSource.Microphone) },
                 )
                 if (!isActive) throw CancellationException()
                 when (outcome) {
@@ -115,6 +115,62 @@ class RecognitionController(
         val result = arm()
         if (result == StartResult.Started) launch()
         return result
+    }
+
+    fun recognizeFile(audio: ByteArray, fileName: String? = null): StartResult {
+        if (job?.isActive == true || armed) return StartResult.AlreadyRunning
+        startedAtWall = System.currentTimeMillis()
+        val rules = currentRules()
+        _phase.value = Phase.Listening(
+            elapsedMs = 0,
+            rules = rules,
+            activeIndex = 0,
+            backend = null,
+            source = RecognitionSource.File,
+            fileName = fileName,
+        )
+        val running = scope.launch {
+            try {
+                val outcome = recognizer.recognizeFile(
+                    audio = audio,
+                    data = store.data.value,
+                    device = deviceLocale(),
+                    cacheDir = app.cacheDir,
+                    onProgress = { progress ->
+                        _phase.value = progress.toPhase(RecognitionSource.File, fileName)
+                    },
+                )
+                if (!isActive) throw CancellationException()
+                when (outcome) {
+                    is ListenOutcome.Match -> {
+                        val stamped = outcome.track.copy(timestamp = System.currentTimeMillis())
+                        store.update { current ->
+                            current.copy(histories = upsertHistory(current.histories, stamped.copy(clipMs = null)))
+                        }
+                        _phase.value = Phase.Match(stamped)
+                    }
+                    is ListenOutcome.Failed -> {
+                        _phase.value = Phase.Failed(outcome.reason, outcome.detail, RecognitionSource.File)
+                    }
+                }
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: Exception) {
+                _phase.value = Phase.Failed(FailReason.Native, error.message, RecognitionSource.File)
+            }
+        }
+        job = running
+        running.invokeOnCompletion { cause ->
+            if (cause is CancellationException && _phase.value is Phase.Listening) {
+                _phase.value = Phase.Idle
+            }
+        }
+        return StartResult.Started
+    }
+
+    fun reportFileReadFailed() {
+        if (isRunning) return
+        _phase.value = Phase.Failed(FailReason.FileRead, null, RecognitionSource.File)
     }
 
     fun disarm() {

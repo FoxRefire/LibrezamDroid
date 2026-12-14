@@ -97,7 +97,7 @@ class RecognizeTileService : TileService() {
             .filter { it.isNotBlank() }
             .joinToString(" — ")
             .ifBlank { context.getString(R.string.qs_tile_label) }
-        is Phase.Failed -> context.recognitionFailure(phase.reason)
+        is Phase.Failed -> context.recognitionFailure(phase.reason, phase.source)
     }
 
     private fun openApp(listen: Boolean) {

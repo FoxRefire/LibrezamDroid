@@ -49,7 +49,7 @@ sealed interface ListenOutcome {
     data class Failed(val reason: FailReason, val detail: String?) : ListenOutcome
 }
 
-enum class FailReason { Microphone, Empty, NotRecognized, Native }
+enum class FailReason { Microphone, Empty, NotRecognized, Native, FileRead, FileEmpty }
 
 sealed interface RecordedClip {
     class Audio(val wav: ByteArray) : RecordedClip
@@ -58,6 +58,22 @@ sealed interface RecordedClip {
 }
 
 class MicrophoneRecognizer {
+    suspend fun recognizeFile(
+        audio: ByteArray,
+        data: LibrezamData,
+        device: ShazamLocale,
+        cacheDir: File,
+        onProgress: (ListenProgress) -> Unit,
+    ): ListenOutcome {
+        if (audio.isEmpty()) {
+            return ListenOutcome.Failed(FailReason.FileEmpty, null)
+        }
+        MicrophoneSession.yieldToManual()
+        return MicrophoneSession.manual {
+            recognizeFileWhileHolding(audio, data, device, cacheDir, onProgress)
+        }
+    }
+
     suspend fun recognize(
         data: LibrezamData,
         device: ShazamLocale,
@@ -118,6 +134,39 @@ class MicrophoneRecognizer {
         } catch (error: IllegalArgumentException) {
             ListenOutcome.Failed(FailReason.NotRecognized, error.message)
         }
+    }
+
+    private suspend fun recognizeFileWhileHolding(
+        audio: ByteArray,
+        data: LibrezamData,
+        device: ShazamLocale,
+        cacheDir: File,
+        onProgress: (ListenProgress) -> Unit,
+    ): ListenOutcome = withContext(Dispatchers.IO) {
+        val rules = data.fallbackRules.sortedBy { it.durationMs }.ifEmpty { FallbackRules.default }
+        val options = recognitionOptions(data, device)
+        val tmpDir = File(cacheDir, "librezam-tmp").apply { mkdirs() }.absolutePath
+        var lastError: String? = null
+        for ((index, rule) in rules.withIndex()) {
+            for (backend in rule.backends) {
+                if (!coroutineContext.isActive) throw CancellationException()
+                onProgress(ListenProgress.Querying(0, rules, index, backend))
+                try {
+                    val json = NativeLibrezam.recognize(audio, backend, options, tmpDir)
+                    val track = parseRecognitionJson(json, rule.durationMs)
+                    return@withContext ListenOutcome.Match(track)
+                } catch (error: CancellationException) {
+                    throw error
+                } catch (error: UnsatisfiedLinkError) {
+                    return@withContext ListenOutcome.Failed(FailReason.Native, error.message)
+                } catch (error: NativeException) {
+                    lastError = error.message
+                } catch (error: IllegalArgumentException) {
+                    lastError = error.message
+                }
+            }
+        }
+        ListenOutcome.Failed(FailReason.NotRecognized, lastError)
     }
 
     private suspend fun recognizeWhileHolding(

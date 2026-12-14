@@ -154,7 +154,7 @@ class FloatingButtonService : Service() {
             }
             is Phase.Failed -> {
                 bubble.showCard(
-                    title = context.recognitionFailure(phase.reason),
+                    title = context.recognitionFailure(phase.reason, phase.source),
                     subtitle = null,
                     link = null,
                     listening = false,

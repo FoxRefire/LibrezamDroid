@@ -1,6 +1,8 @@
 package dev.librezam.droid.ui
 
 import android.app.Application
+import android.net.Uri
+import android.provider.OpenableColumns
 import androidx.lifecycle.AndroidViewModel
 import dev.librezam.core.HistorySort
 import dev.librezam.core.SortField
@@ -40,6 +42,20 @@ class RecognizeViewModel(app: Application) : AndroidViewModel(app) {
         recognition.reportPermissionDenied()
     }
 
+    fun recognizeFile(uri: Uri) {
+        if (recognition.isRunning) return
+        val context = getApplication<Application>()
+        val fileName = queryDisplayName(context.contentResolver, uri)
+        val audio = runCatching {
+            context.contentResolver.openInputStream(uri)?.use { stream -> stream.readBytes() }
+        }.getOrNull()
+        if (audio == null) {
+            recognition.reportFileReadFailed()
+            return
+        }
+        recognition.recognizeFile(audio, fileName)
+    }
+
     fun consumeUiStart() {
         recognition.consumeUiStart()
     }
@@ -54,5 +70,17 @@ class RecognizeViewModel(app: Application) : AndroidViewModel(app) {
 
     fun toggleSort(field: SortField) {
         _sort.value = _sort.value.toggle(field)
+    }
+
+    private fun queryDisplayName(resolver: android.content.ContentResolver, uri: Uri): String? {
+        resolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { cursor ->
+            if (cursor.moveToFirst()) {
+                val index = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+                if (index >= 0) {
+                    return cursor.getString(index)?.takeIf { it.isNotBlank() }
+                }
+            }
+        }
+        return uri.lastPathSegment?.takeIf { it.isNotBlank() }
     }
 }

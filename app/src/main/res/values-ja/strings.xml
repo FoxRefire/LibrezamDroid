@@ -5,6 +5,11 @@
     <string name="back">戻る</string>
     <string name="listen">聞く</string>
     <string name="listen_again">もう一度聞く</string>
+    <string name="recognize_from_file">ファイルから認識</string>
+    <string name="recognizing_from_file">ファイルから認識中...</string>
+    <string name="song_not_recognized_from_file">ファイルから楽曲が認識されませんでした...</string>
+    <string name="file_read_failed">選択した音声ファイルを読み込めませんでした</string>
+    <string name="file_empty">選択したファイルに音声データがありません</string>
     <string name="listening">聞いています...</string>
     <string name="querying_with">%1$sで認識中...</string>
     <string name="song_not_recognized">マイクから楽曲が認識されませんでした...</string>
