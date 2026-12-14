@@ -31,6 +31,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -49,6 +50,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
@@ -80,6 +82,7 @@ import dev.librezam.droid.R
 import dev.librezam.droid.recognition.FailReason
 import dev.librezam.droid.recognition.Phase
 import dev.librezam.droid.recognition.RecognitionSource
+import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -93,6 +96,8 @@ fun RecognizeScreen(onOpenSettings: () -> Unit, viewModel: RecognizeViewModel = 
     val phase by viewModel.phase.collectAsState()
     val sort by viewModel.sort.collectAsState()
     val history = remember(data.histories, sort) { sortHistory(data.histories, sort) }
+    val listState = rememberLazyListState()
+    val scrollScope = rememberCoroutineScope()
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
         val mic = result[Manifest.permission.RECORD_AUDIO]
             ?: (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED)
@@ -143,7 +148,10 @@ fun RecognizeScreen(onOpenSettings: () -> Unit, viewModel: RecognizeViewModel = 
             contentScale = ContentScale.Crop,
         )
         Box(Modifier.fillMaxSize().background(LibrezamColors.Scrim))
-        LazyColumn(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
+        LazyColumn(
+            state = listState,
+            modifier = Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding(),
+        ) {
             item {
                 Hero(
                     phase = phase,
@@ -171,7 +179,10 @@ fun RecognizeScreen(onOpenSettings: () -> Unit, viewModel: RecognizeViewModel = 
                 items(history, key = { "${it.timestamp}|${it.title}|${it.artist}" }) { track ->
                     HistoryCard(
                         track = track,
-                        onOpen = { viewModel.show(track) },
+                        onOpen = {
+                            viewModel.show(track)
+                            scrollScope.launch { listState.animateScrollToItem(0) }
+                        },
                         onDelete = { viewModel.remove(track) },
                     )
                 }
