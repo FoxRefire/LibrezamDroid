@@ -14,6 +14,23 @@ RepoType: git
 Repo: https://github.com/FoxRefire/LibrezamDroid.git
 
 Builds:
+  - versionName: 1.1
+    versionCode: 10100
+    commit: 1.1
+    submodules: true
+    sudo:
+      - apt-get update
+      - apt-get install -y cmake ninja-build pkg-config g++ perl nasm golang-go libclang-dev rustup
+    gradle:
+      - yes
+    output: app/build/outputs/apk/release/app-release-unsigned.apk
+    ndk: r27c
+    prebuild:
+      - rustup default 1.92.0
+      - rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android i686-linux-android
+    scandelete:
+      - libLibrezam/liblibrezam-nonfree
+    timeout: 10800
   - versionName: 1.0.1
     versionCode: 10001
     commit: 1.0.1
@@ -35,8 +52,8 @@ Builds:
 AutoUpdateMode: Version
 UpdateCheckMode: Tags
 UpdateCheckData: gradle.properties|versionCode=(\d+)|.|versionName=([0-9.]+)
-CurrentVersion: 1.0.1
-CurrentVersionCode: 10001
+CurrentVersion: 1.1
+CurrentVersionCode: 10100
 
 MaintainerNotes: |
   libLibrezam/liblibrezam-nonfree is a Node helper with a vendored WebAssembly blob. The Android build does not compile or link it. scandelete removes it before the scanner runs.

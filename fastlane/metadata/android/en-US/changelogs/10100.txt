@@ -1,0 +1,1 @@
+Recognize audio from a file. Quick actions menu on the home screen. LRCLIB streaming provider. Kugou cover art over HTTPS. Automatic recognition waits after each recording. History opens scroll to the top. Settings back navigation fix.
