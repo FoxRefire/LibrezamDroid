@@ -9,3 +9,4 @@
 .cxx/
 captures/
 .DS_Store
+.env
