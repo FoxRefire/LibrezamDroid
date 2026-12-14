@@ -2,6 +2,7 @@
 <resources>
     <string name="app_name">Librezam</string>
     <string name="settings">設定</string>
+    <string name="more_options">その他</string>
     <string name="back">戻る</string>
     <string name="listen">聞く</string>
     <string name="listen_again">もう一度聞く</string>

@@ -699,7 +699,7 @@ fun MiscSettingsScreen(store: LibrezamStore, onBack: () -> Unit) {
 }
 
 @Composable
-private fun BrandSwitch(checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
+internal fun BrandSwitch(checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
     Switch(
         checked = checked,
         onCheckedChange = onCheckedChange,
@@ -713,7 +713,7 @@ private fun BrandSwitch(checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
     )
 }
 
-private fun enableAutomatic(
+internal fun enableAutomatic(
     context: Context,
     launch: (Array<String>) -> Unit,
 ): Boolean {
@@ -943,7 +943,7 @@ private fun writeText(context: Context, uri: android.net.Uri, text: String) {
     }
 }
 
-private fun toast(context: Context, message: String) {
+internal fun toast(context: Context, message: String) {
     Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
 }
 

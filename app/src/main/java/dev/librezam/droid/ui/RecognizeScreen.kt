@@ -38,15 +38,12 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.MusicNote
-import androidx.compose.material.icons.filled.AudioFile
 import androidx.compose.material.icons.filled.Replay
-import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.UnfoldMore
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -153,8 +150,9 @@ fun RecognizeScreen(onOpenSettings: () -> Unit, viewModel: RecognizeViewModel = 
                     selectedProviders = data.selectedProviders,
                     spotifyMode = data.spotifyOpenMode,
                     onListen = listen,
-                    onPickFile = pickFile,
                     onOpenSettings = onOpenSettings,
+                    onPickFile = pickFile,
+                    filePickEnabled = phase !is Phase.Listening,
                 )
             }
             item {
@@ -189,8 +187,9 @@ private fun Hero(
     selectedProviders: List<String>,
     spotifyMode: String,
     onListen: () -> Unit,
-    onPickFile: () -> Unit,
     onOpenSettings: () -> Unit,
+    onPickFile: () -> Unit,
+    filePickEnabled: Boolean,
 ) {
     val match = phase as? Phase.Match
     Box(
@@ -226,19 +225,20 @@ private fun Hero(
                     fontWeight = FontWeight.SemiBold,
                     fontSize = 15.sp,
                 )
-                IconButton(onClick = onOpenSettings) {
-                    Icon(Icons.Filled.Settings, contentDescription = stringResource(R.string.settings), tint = LibrezamColors.Muted)
-                }
+                RecognizeOverflowMenu(
+                    onOpenSettings = onOpenSettings,
+                    onPickFile = onPickFile,
+                    filePickEnabled = filePickEnabled,
+                )
             }
             if (match == null) {
-                ListenHero(phase = phase, onListen = onListen, onPickFile = onPickFile)
+                ListenHero(phase = phase, onListen = onListen)
             } else {
                 ResultHero(
                     track = match.track,
                     selectedProviders = selectedProviders,
                     spotifyMode = spotifyMode,
                     onListen = onListen,
-                    onPickFile = onPickFile,
                 )
             }
         }
@@ -246,7 +246,7 @@ private fun Hero(
 }
 
 @Composable
-private fun ListenHero(phase: Phase, onListen: () -> Unit, onPickFile: () -> Unit) {
+private fun ListenHero(phase: Phase, onListen: () -> Unit) {
     val listening = phase is Phase.Listening
     val listeningPhase = phase as? Phase.Listening
     val fromFile = listeningPhase?.source == RecognitionSource.File
@@ -278,26 +278,6 @@ private fun ListenHero(phase: Phase, onListen: () -> Unit, onPickFile: () -> Uni
         if (listening && !fromFile) {
             Equalizer(Modifier.padding(top = 16.dp))
             AttemptBar(listeningPhase!!, Modifier.padding(top = 14.dp))
-        }
-        if (!listening) {
-            TextButton(
-                onClick = onPickFile,
-                modifier = Modifier.padding(top = 10.dp),
-            ) {
-                Icon(
-                    Icons.Filled.AudioFile,
-                    contentDescription = null,
-                    tint = LibrezamColors.BrandLight,
-                    modifier = Modifier.size(20.dp),
-                )
-                Text(
-                    stringResource(R.string.recognize_from_file),
-                    modifier = Modifier.padding(start = 6.dp),
-                    color = LibrezamColors.BrandLight,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Medium,
-                )
-            }
         }
         val message = statusMessage(phase)
         if (message.isNotEmpty()) {
@@ -423,7 +403,6 @@ private fun ResultHero(
     selectedProviders: List<String>,
     spotifyMode: String,
     onListen: () -> Unit,
-    onPickFile: () -> Unit,
 ) {
     val context = LocalContext.current
     val links = visibleLinks(track, selectedProviders)
@@ -494,12 +473,6 @@ private fun ResultHero(
                             .clickable { openStreamingLink(context, provider.key, url, spotifyMode) },
                     )
                 }
-            }
-            IconButton(
-                onClick = onPickFile,
-                modifier = Modifier.size(34.dp).clip(CircleShape).background(Color(0x1FFFFFFF)),
-            ) {
-                Icon(Icons.Filled.AudioFile, contentDescription = stringResource(R.string.recognize_from_file), tint = LibrezamColors.Text)
             }
             IconButton(
                 onClick = onListen,
