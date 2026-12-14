@@ -55,7 +55,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -68,7 +67,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -87,11 +85,8 @@ import dev.librezam.core.historiesCsv
 import dev.librezam.core.move
 import dev.librezam.core.previewBackup
 import dev.librezam.core.toggle
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleEventObserver
 import dev.librezam.droid.R
 import dev.librezam.droid.recognition.AutoRecognition
-import dev.librezam.droid.recognition.FloatingButton
 import dev.librezam.droid.recognition.requestRecognizeTile
 import java.time.Instant
 import java.time.LocalDate
@@ -108,101 +103,12 @@ fun SettingsMenuScreen(
     onMisc: () -> Unit,
 ) {
     val context = LocalContext.current
-    var floating by remember { mutableStateOf(FloatingButton.isOn(context)) }
-    var automatic by remember { mutableStateOf(AutoRecognition.isOn(context)) }
-    val automaticPermission = rememberLauncherForActivityResult(
-        ActivityResultContracts.RequestMultiplePermissions(),
-    ) { result ->
-        val askedMic = result.containsKey(Manifest.permission.RECORD_AUDIO)
-        val micGranted = result[Manifest.permission.RECORD_AUDIO]
-            ?: (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) ==
-                PackageManager.PERMISSION_GRANTED)
-        if (askedMic && !micGranted) {
-            automatic = false
-            toast(context, context.getString(R.string.mic_failed))
-            return@rememberLauncherForActivityResult
-        }
-        if (micGranted) {
-            AutoRecognition.enable(context)
-            automatic = true
-        }
-    }
-    val lifecycleOwner = LocalLifecycleOwner.current
-    DisposableEffect(lifecycleOwner, context) {
-        val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_RESUME) {
-                FloatingButton.sync(context)
-                floating = FloatingButton.isOn(context)
-                AutoRecognition.sync(context)
-                automatic = AutoRecognition.isOn(context)
-            }
-        }
-        lifecycleOwner.lifecycle.addObserver(observer)
-        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
-    }
     SettingsScaffold(stringResource(R.string.settings), onBack) {
         MenuRow(stringResource(R.string.backends_order), onBackends)
         MenuRow(stringResource(R.string.api_configuration), onApi)
         MenuRow(stringResource(R.string.streaming_providers), onStreaming)
         MenuRow(stringResource(R.string.history_management), onHistory)
         MenuRow(stringResource(R.string.miscellaneous), onMisc)
-        Row(
-            Modifier.fillMaxWidth().padding(top = 18.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Column(Modifier.weight(1f).padding(end = 12.dp)) {
-                Text(
-                    stringResource(R.string.auto_recognition),
-                    color = LibrezamColors.Text,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = 15.sp,
-                )
-                Text(
-                    stringResource(R.string.auto_recognition_description),
-                    modifier = Modifier.padding(top = 4.dp),
-                    color = LibrezamColors.Muted,
-                    fontSize = 13.sp,
-                    lineHeight = 18.sp,
-                )
-            }
-            BrandSwitch(checked = automatic, onCheckedChange = { want ->
-                automatic = if (!want) {
-                    AutoRecognition.disable(context)
-                    false
-                } else {
-                    enableAutomatic(context, automaticPermission::launch)
-                }
-            })
-        }
-        Row(
-            Modifier.fillMaxWidth().padding(top = 18.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Column(Modifier.weight(1f).padding(end = 12.dp)) {
-                Text(
-                    stringResource(R.string.floating_button),
-                    color = LibrezamColors.Text,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = 15.sp,
-                )
-                Text(
-                    stringResource(R.string.floating_button_description),
-                    modifier = Modifier.padding(top = 4.dp),
-                    color = LibrezamColors.Muted,
-                    fontSize = 13.sp,
-                    lineHeight = 18.sp,
-                )
-            }
-            BrandSwitch(
-                checked = floating,
-                onCheckedChange = { want ->
-                    floating = if (want) FloatingButton.enableOrAsk(context) else {
-                        FloatingButton.disable(context)
-                        false
-                    }
-                },
-            )
-        }
         Text(
             stringResource(R.string.qs_tile_add_description),
             modifier = Modifier.padding(top = 18.dp, bottom = 8.dp),
