@@ -11,7 +11,6 @@ import android.content.pm.ServiceInfo
 import android.net.Uri
 import android.os.Build
 import android.os.PowerManager
-import android.os.SystemClock
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.ServiceCompat
@@ -37,9 +36,9 @@ import java.util.concurrent.atomic.AtomicInteger
 import kotlin.coroutines.coroutineContext
 
 /**
- * Keeps recording while the app is in the background. Each cycle records 7200 ms,
- * recognizes that clip with Shazam, then waits until 9000 ms have passed since the
- * cycle started. A manual recognition takes the microphone immediately.
+ * Keeps recording while the app is in the background. Each cycle records [AutoRecognition.RECORD_MS],
+ * then waits [AutoRecognition.INTERVAL_MS] before the next recording. Recognition runs
+ * on the captured clip in parallel with the wait. A manual recognition takes the microphone immediately.
  */
 class AutoRecognitionService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
@@ -88,13 +87,10 @@ class AutoRecognitionService : Service() {
                     shutdown()
                     return@coroutineScope
                 }
-                val started = SystemClock.elapsedRealtime()
                 when (val clip = recognizer.recordClip(AutoRecognition.RECORD_MS.toLong())) {
                     RecordedClip.Yielded -> delay(YIELD_BACKOFF_MS)
                     RecordedClip.Unavailable -> delay(AutoRecognition.INTERVAL_MS)
                     is RecordedClip.Audio -> {
-                        // Recognition does not need the microphone, so the next clip can start
-                        // on the 9000 ms mark while Shazam is still answering.
                         if (inFlight.get() < 2) {
                             inFlight.incrementAndGet()
                             val wav = clip.wav
@@ -123,8 +119,7 @@ class AutoRecognitionService : Service() {
                                 }
                             }
                         }
-                        val remain = AutoRecognition.INTERVAL_MS - (SystemClock.elapsedRealtime() - started)
-                        if (remain > 0) delay(remain)
+                        delay(AutoRecognition.INTERVAL_MS)
                     }
                 }
             }

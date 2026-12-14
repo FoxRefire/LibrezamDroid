@@ -7,12 +7,12 @@ import android.content.pm.PackageManager
 import androidx.core.content.ContextCompat
 
 /**
- * Background listening, matching the Librezam extension: every [INTERVAL_MS], record
- * [RECORD_MS] of audio and recognize it with Shazam only.
+ * Background listening: record [RECORD_MS] of audio, wait [INTERVAL_MS], then repeat.
+ * Each clip is recognized with Shazam only.
  */
 object AutoRecognition {
-    const val INTERVAL_MS = 9_000L
-    const val RECORD_MS = 7_200
+    const val INTERVAL_MS = 5_000L
+    const val RECORD_MS = 12_000
     const val BACKEND = "shazam"
 
     fun isOn(context: Context): Boolean = isEnabled(context) && microphoneGranted(context)
