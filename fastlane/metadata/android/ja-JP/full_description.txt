@@ -1,7 +1,24 @@
-Librezam はマイクで録音し、曲名を調べます。画面、設定、履歴はブラウザ拡張の Librezam に合わせています。
+Librezam is an open-source app that helps you find out what song is playing.
 
-録音時間ごとにバックエンドの順を持てます。既定は 3.5 秒、7.2 秒、12 秒で、それぞれ Shazam を試します。Shazam、Tencent、Kugou は追加の鍵なしで使えます。AudD には公開のテストトークン、Netease には指紋プロキシが最初から入っています。設定で変更でき、空にすると使われません。ACRCloud はホストと鍵が必要です。ACRCloud の既定の認証情報はこのアプリには含まれていません。
+Features:
 
-クイック設定、他のアプリの上のフローティングボタン、またはバックグラウンドの自動認識から開始できます。自動認識は 9 秒ごとに 7.2 秒録音し、Shazam で調べます。同じ曲が続いているあいだは通知しません。
+• Multiple recognition backends
+Shazam, AudD, ACRCloud, Tencent, Kugou, and NetEase are available. ACRCloud, Tencent, and Kugou can match humming and cover versions. In backend settings you choose which services to try for each fallback rule. Presets include Shazam-only (default, privacy-focused) and a multi-backend mode tuned for accuracy.
 
-履歴はタイトル、アーティスト、日付で並べ替えられ、拡張機能のバックアップと同じ JSON、または CSV で書き出せます。
+• Streaming providers you choose
+After a match, tap a provider button to open the song. Pick up to five from Apple Music, Deezer, Spotify, YouTube, YouTube Music, KKBOX, SoundCloud, Tidal, Beatport, QQ Music, Netease Music, Google Search, DuckDuckGo Search, MusicBrainz, and LRCLIB.
+
+• History
+Browse recognition history in a clear UI. Sort by date, title, or artist. Export or import history as CSV or JSON.
+
+• Automatic recognition
+When enabled, Librezam listens in the background on a fixed schedule: record 7.2 seconds, wait 9 seconds, then repeat. Matches appear in a notification. Only Shazam is used to protect audio privacy. This feature increases battery use.
+
+• Floating button
+Like the official Shazam app, recognize music from a floating button over other apps. A small status appears while listening and when a song is found.
+
+• Quick Settings
+Add a tile in Quick Settings. Tap it to start recognition without opening the app. You get a notification when a song is identified.
+
+• Recognize from a file
+Pick an audio file on your device and recognize the track.

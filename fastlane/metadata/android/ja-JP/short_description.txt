@@ -1,1 +1,1 @@
-マイクから曲を認識する Librezam の Android アプリ
+Open-source song recognition from your microphone, files, and more.

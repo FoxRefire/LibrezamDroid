@@ -1,7 +1,24 @@
-Librezam records from the microphone and names the song. The screens, settings, and history follow the Librezam browser extension.
+Librezam is an open-source app that helps you find out what song is playing.
 
-Each recording length has its own backend order. The defaults try Shazam at 3.5, 7.2, and 12 seconds. Shazam, Tencent, and Kugou need no extra keys. AudD starts with the public test token, and Netease starts with a fingerprint proxy. Both can be changed or cleared in settings. ACRCloud needs a host and keys you provide. This app does not ship ACRCloud credentials.
+Features:
 
-Start a recognition from Quick Settings, from a floating button over other apps, or automatically in the background. Automatic mode records 7.2 seconds every 9 seconds with Shazam, and stays quiet when the song has not changed.
+• Multiple recognition backends
+Shazam, AudD, ACRCloud, Tencent, Kugou, and NetEase are available. ACRCloud, Tencent, and Kugou can match humming and cover versions. In backend settings you choose which services to try for each fallback rule. Presets include Shazam-only (default, privacy-focused) and a multi-backend mode tuned for accuracy.
 
-History can be sorted by title, artist, or date, and exported as JSON or CSV in the extension backup format.
+• Streaming providers you choose
+After a match, tap a provider button to open the song. Pick up to five from Apple Music, Deezer, Spotify, YouTube, YouTube Music, KKBOX, SoundCloud, Tidal, Beatport, QQ Music, Netease Music, Google Search, DuckDuckGo Search, MusicBrainz, and LRCLIB.
+
+• History
+Browse recognition history in a clear UI. Sort by date, title, or artist. Export or import history as CSV or JSON.
+
+• Automatic recognition
+When enabled, Librezam listens in the background on a fixed schedule: record 7.2 seconds, wait 9 seconds, then repeat. Matches appear in a notification. Only Shazam is used to protect audio privacy. This feature increases battery use.
+
+• Floating button
+Like the official Shazam app, recognize music from a floating button over other apps. A small status appears while listening and when a song is found.
+
+• Quick Settings
+Add a tile in Quick Settings. Tap it to start recognition without opening the app. You get a notification when a song is identified.
+
+• Recognize from a file
+Pick an audio file on your device and recognize the track.

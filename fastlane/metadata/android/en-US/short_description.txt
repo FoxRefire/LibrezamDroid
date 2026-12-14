@@ -1,1 +1,1 @@
-Recognize songs from the microphone, like Librezam
+Open-source song recognition from your microphone, files, and more.

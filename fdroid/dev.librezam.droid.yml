@@ -29,7 +29,9 @@ Builds:
       - rustup default 1.92.0
       - rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android i686-linux-android
     scandelete:
+      - libLibrezam/liblibrezam
       - libLibrezam/liblibrezam-nonfree
+      - libLibrezam/python
     timeout: 10800
   - versionName: 1.0.1
     versionCode: 10001

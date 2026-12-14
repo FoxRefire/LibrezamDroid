@@ -1,58 +1,133 @@
-# LibrezamDroid
+<h1 align="center">
+  <img src="fastlane/metadata/android/en-US/images/icon.png" alt="Librezam icon" width="128" height="128"/>
+  <br>
+  Librezam
+</h1>
 
-[日本語](README_JA.md)
+<p align="center"><strong>Open-source song recognition from your microphone, files, and more.</strong></p>
 
-Android app for Librezam. It records from the device microphone and recognizes songs with [liblibrezam](https://github.com/FoxRefire/libLibrezam/tree/master/rust/liblibrezam), checked out as the `libLibrezam` git submodule.
+<div align="center">
 
-Recognition flow, settings, and history match the Librezam browser extension.
+[![License: GPL-3.0](https://img.shields.io/github/license/FoxRefire/LibrezamDroid?style=flat)](https://www.gnu.org/licenses/gpl-3.0)
+[![Latest release](https://img.shields.io/github/v/release/FoxRefire/LibrezamDroid?style=flat)](https://github.com/FoxRefire/LibrezamDroid/releases/latest)
 
-- Fallbacks follow a backend order for each recording length. The defaults are 3.5 seconds, 7.2 seconds, and 12 seconds, and each tries Shazam.
-- Results list up to five streaming providers, in the order you selected.
-- History can be sorted ascending or descending by title, artist, and date.
-- Quick Settings has a Recognize tile. Add it once from Settings, then start listening without opening the app. The result shows on the tile and in a notification.
-- A floating button can sit over other apps. Turn it on in Settings, then tap it to recognize a song without leaving the current app.
-- Automatic recognition listens in the background. It records 7.2 seconds every 9 seconds and recognizes each clip with Shazam. The same song is not announced again while it keeps playing.
-- Settings and history JSON use the same shape as the extension backup. History can also be exported as CSV.
-- Shazam, Tencent, and Kugou work without extra keys. AudD starts with the token `test`, and Netease starts with `https://ncm-recognizer-proxy-0vx43g2d4hq2.foxrefire.deno.net/api`. Clear either field to skip that backend. ACRCloud needs a host and keys. Default ACRCloud credentials are not included in this app.
+</div>
 
-The UI uses the same dark palette as the extension's Midnight theme.
+<div align="center">
 
-## Build
+<a href="https://f-droid.org/packages/dev.librezam.droid/"><img src="https://camo.githubusercontent.com/749a5326a2b96499780f4d9f186a01406688c4c36f97c6f25fbd41f6ce12aa60/68747470733a2f2f6664726f69642e6769746c61622e696f2f617274776f726b2f62616467652f6765742d69742d6f6e2e706e67" alt="Get it on F-Droid" height="60"></a>
+<a href="https://github.com/FoxRefire/LibrezamDroid/releases"><img src="https://raw.githubusercontent.com/NeoApplications/Neo-Backup/034b226cea5c1b30eb4f6a6f313e4dadcbb0ece4/badge_github.png" alt="Get it on GitHub" height="60"></a>
+<a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/FoxRefire/LibrezamDroid"><img src="https://raw.githubusercontent.com/ImranR98/Obtainium/refs/heads/main/assets/graphics/badge_obtainium.png" alt="Get it on Obtainium" height="60"></a>
 
-Requirements:
+</div>
 
-- JDK 17
-- Android SDK Platform 35
-- Android NDK r27c
-- Rust and the Android targets (`aarch64-linux-android`, `armv7-linux-androideabi`, `x86_64-linux-android`, `i686-linux-android`)
-- CMake (used by the Shazam fingerprint library)
+---
 
-```sh
-git submodule update --init
-export JAVA_HOME="$HOME/.local/jdk"
-export ANDROID_HOME="$HOME/Android/Sdk"
-export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/android-ndk-r27c"
+**Librezam** is an open-source app that helps you find out what song is playing. The UI is built with Jetpack Compose; recognition runs through [libLibrezam](https://github.com/FoxRefire/libLibrezam) (Rust) via JNI.
+
+## Features
+
+- **Multiple recognition backends**  
+  Shazam, AudD, ACRCloud, Tencent, Kugou, and NetEase are available. ACRCloud, Tencent, and Kugou can match humming and cover versions. In backend settings you choose which services to try for each fallback rule. Presets include Shazam-only (default, privacy-focused) and a multi-backend mode tuned for accuracy.
+
+- **Streaming providers you choose**  
+  After a match, tap a provider button to open the song. Pick up to five from Apple Music, Deezer, Spotify, YouTube, YouTube Music, KKBOX, SoundCloud, Tidal, Beatport, QQ Music, Netease Music, Google Search, DuckDuckGo Search, MusicBrainz, and LRCLIB.
+
+- **History**  
+  Browse recognition history in a clear UI. Sort by date, title, or artist. Export or import history as CSV or JSON.
+
+- **Automatic recognition**  
+  When enabled, Librezam listens in the background on a fixed schedule: record 7.2 seconds, wait 9 seconds, then repeat. Matches appear in a notification. Only Shazam is used to protect audio privacy. This feature increases battery use.
+
+- **Floating button**  
+  Like the official Shazam app, recognize music from a floating button over other apps. A small status appears while listening and when a song is found.
+
+- **Quick Settings**  
+  Add a tile in Quick Settings. Tap it to start recognition without opening the app. You get a notification when a song is identified.
+
+- **Recognize from a file**  
+  Pick an audio file on your device and recognize the track.
+
+## Screenshots
+
+| Listening & history | Match result | Menu & floating button |
+|:---:|:---:|:---:|
+| <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" width="260" alt="Listening screen and history"> | <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" width="260" alt="Recognition result and streaming links"> | <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.png" width="260" alt="Overflow menu and floating button"> |
+
+| Settings | Backends | Streaming providers |
+|:---:|:---:|:---:|
+| <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4.png" width="260" alt="Settings overview"> | <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/5.png" width="260" alt="Recognition rules and backends"> | <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/6.png" width="260" alt="Provider selection"> |
+
+## Get the app
+
+| Source | Notes |
+|--------|--------|
+| [F-Droid](https://f-droid.org/packages/dev.librezam.droid/) | Recommended. Build recipe: [`fdroid/dev.librezam.droid.yml`](fdroid/dev.librezam.droid.yml) |
+| [GitHub Releases](https://github.com/FoxRefire/LibrezamDroid/releases) | Pushing a tag attaches an APK via CI |
+| [Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/FoxRefire/LibrezamDroid) | Tracks GitHub releases for updates |
+
+## Build from source
+
+Recognition is built with **Rust 1.92** (`libLibrezam` with the `c-api` feature). Shazam fingerprinting uses songrec-lib, which pulls in **CMake / aws-lc**, so you need native build tools on Linux.
+
+### Requirements
+
+- **JDK 17**
+- **Android SDK**: Platform 35, Build-Tools 35.0.0
+- **Android NDK r27c** (set `ANDROID_NDK_HOME` or equivalent)
+- **Rust 1.92** and Android targets:  
+  `aarch64-linux-android`, `armv7-linux-androideabi`, `x86_64-linux-android`, `i686-linux-android`
+- **Native dependencies on Linux** (same as F-Droid / CI):  
+  `cmake`, `ninja-build`, `pkg-config`, `g++`, `perl`, `nasm`, `golang-go`, `libclang-dev`
+
+### Steps
+
+```bash
+git clone --recurse-submodules https://github.com/FoxRefire/LibrezamDroid.git
+cd LibrezamDroid
+
+# Example NDK path (adjust to your install)
+export ANDROID_NDK_HOME="$HOME/Android/Sdk/ndk/27.2.12479018"
+
+# Debug APK
 ./gradlew :app:assembleDebug
+
+# Release APK (unsigned unless signing env vars are set)
+./gradlew :app:assembleRelease
 ```
 
-`app/src/main/cpp/build-jni.sh` builds `libLibrezam/rust/liblibrezam` from the submodule for the NDK, then links JNI. The artifact is `app/build/outputs/apk/debug/app-debug.apk`.
+On each `preBuild`, [`app/src/main/cpp/build-jni.sh`](app/src/main/cpp/build-jni.sh) runs and compiles `libLibrezam` per ABI when needed, then copies libraries into `jniLibs`.
 
-Unit tests:
+### Release signing (optional)
 
-```sh
-./gradlew :core:test
-```
+Set these environment variables to sign `assembleRelease` (same as [`.github/workflows/release.yml`](.github/workflows/release.yml)):
 
-## Release
-
-Publishing a GitHub release builds the APK and attaches it to that release. To attach it again, run the Release workflow and enter the tag.
-
-Keep these repository secrets so later releases can update an existing install:
-
-- `ANDROID_KEYSTORE_BASE64` (base64 of the keystore file)
+- `ANDROID_KEYSTORE_PATH`
 - `ANDROID_KEYSTORE_PASSWORD`
 - `ANDROID_KEY_ALIAS`
 - `ANDROID_KEY_PASSWORD`
 
-Without those secrets, the APK is signed with a new key each time. Android will not install that build over a copy signed with a different key.
+Version comes from [`gradle.properties`](gradle.properties) (`versionCode` / `versionName`) or Gradle properties `-PversionCode` / `-PversionName`.
 
+Output paths:
+
+- Debug: `app/build/outputs/apk/debug/app-debug.apk`
+- Release: `app/build/outputs/apk/release/app-release.apk`
+
+## Privacy and non-free network services
+
+Song recognition sends an audio fingerprint to **Shazam, Tencent, Kugou, AudD, ACRCloud, or NetEase**. Those services are not free software (F-Droid [NonFreeNet](https://f-droid.org/docs/Antifeatures/)). The default Shazam-only preset and Shazam-only automatic recognition limit what leaves your device.
+
+Backends that need API keys (AudD, ACRCloud, etc.) are configured in the app’s API settings.
+
+## License
+
+Copyright © FoxRefire
+
+This app and [libLibrezam](https://github.com/FoxRefire/libLibrezam) are licensed under the **GNU General Public License v3.0** (GPL-3.0-only).
+
+## Links
+
+- **Source**: [github.com/FoxRefire/LibrezamDroid](https://github.com/FoxRefire/LibrezamDroid)
+- **Issues**: [github.com/FoxRefire/LibrezamDroid/issues](https://github.com/FoxRefire/LibrezamDroid/issues)
+- **Recognition library**: [github.com/FoxRefire/libLibrezam](https://github.com/FoxRefire/libLibrezam)
