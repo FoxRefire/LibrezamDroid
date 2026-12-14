@@ -12,6 +12,9 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.Lifecycle
+import androidx.navigation.NavBackStackEntry
+import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -49,9 +52,9 @@ fun AppNav(store: LibrezamStore) {
         composable(Routes.Home) {
             RecognizeScreen(onOpenSettings = { nav.navigate(Routes.Settings) })
         }
-        composable(Routes.Settings) {
+        composable(Routes.Settings) { entry ->
             SettingsMenuScreen(
-                onBack = { nav.popBackStack() },
+                onBack = { entry.goBack(nav) },
                 onBackends = { nav.navigate(Routes.Backends) },
                 onApi = { nav.navigate(Routes.Api) },
                 onStreaming = { nav.navigate(Routes.Streaming) },
@@ -59,12 +62,20 @@ fun AppNav(store: LibrezamStore) {
                 onMisc = { nav.navigate(Routes.Misc) },
             )
         }
-        composable(Routes.Backends) { BackendSettingsScreen(store, onBack = { nav.popBackStack() }) }
-        composable(Routes.Api) { ApiSettingsScreen(store, onBack = { nav.popBackStack() }) }
-        composable(Routes.Streaming) { StreamingSettingsScreen(store, onBack = { nav.popBackStack() }) }
-        composable(Routes.History) { HistorySettingsScreen(store, onBack = { nav.popBackStack() }) }
-        composable(Routes.Misc) { MiscSettingsScreen(store, onBack = { nav.popBackStack() }) }
+        composable(Routes.Backends) { entry -> BackendSettingsScreen(store, onBack = { entry.goBack(nav) }) }
+        composable(Routes.Api) { entry -> ApiSettingsScreen(store, onBack = { entry.goBack(nav) }) }
+        composable(Routes.Streaming) { entry -> StreamingSettingsScreen(store, onBack = { entry.goBack(nav) }) }
+        composable(Routes.History) { entry -> HistorySettingsScreen(store, onBack = { entry.goBack(nav) }) }
+        composable(Routes.Misc) { entry -> MiscSettingsScreen(store, onBack = { entry.goBack(nav) }) }
     }
+}
+
+// The leaving screen stays composed through its exit fade. Popping drops that
+// entry below STARTED immediately, so a second tap cannot remove the screen under it.
+private fun NavBackStackEntry.goBack(nav: NavHostController) {
+    if (!lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) return
+    if (nav.previousBackStackEntry == null) return
+    nav.popBackStack()
 }
 
 private fun requestNotificationPermission(context: Context, launch: (String) -> Unit) {
